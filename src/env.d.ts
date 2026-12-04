@@ -4,11 +4,12 @@ type CloudflareEnv = {
   SEND_EMAIL?: { send(message: unknown): Promise<void> };
   CONTACT_FROM?: string;
   CONTACT_TO?: string;
-  /** Service binding al Worker `dforge-api` de tiktok-editor (analítica de redes). */
-  DFORGE?: { fetch: typeof fetch };
-  /** Solo fuera de Cloudflare (desarrollo): URL de DForge a la que llamar sin binding. */
-  DFORGE_BASE_URL?: string;
-  DFORGE_ANALYTICS_TOKEN?: string;
+  /** Service binding al Worker `publisher-worker` de tiktok-editor (analítica de redes). */
+  PUBLISHER?: { fetch: typeof fetch };
+  /** Solo fuera de Cloudflare (desarrollo): URL del Publisher a la que llamar sin binding. */
+  ANALYTICS_BASE_URL?: string;
+  /** Token de solo lectura de la analítica (rol agente). */
+  ANALYTICS_TOKEN?: string;
   /** D1 propia de la web (`dru-web-leads`): leads del muro de las guías y sus visitas. */
   LEADS?: import("@cloudflare/workers-types").D1Database;
 };

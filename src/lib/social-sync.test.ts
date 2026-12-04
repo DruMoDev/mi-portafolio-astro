@@ -117,7 +117,7 @@ describe("fetchAnalytics", () => {
     expect(auth).toBe("Bearer tok");
   });
 
-  it("falla si DForge no responde 200 o el cuerpo no es analítica", async () => {
+  it("falla si el Publisher no responde 200 o el cuerpo no es analítica", async () => {
     const status = (async () => new Response("no", { status: 403 })) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev", "t", status)).rejects.toThrow("403");
     const empty = (async () => new Response("{}")) as typeof fetch;

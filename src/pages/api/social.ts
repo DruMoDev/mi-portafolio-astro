@@ -7,7 +7,7 @@ export const prerender = false;
 // La analítica de tiktok-editor se mide unas pocas veces al día: con una hora de caché sobra.
 const FRESH_S = 60 * 60;
 const KEY_FRESH = "https://drumorera.com/__social/fresh";
-// Último resultado bueno, por si DForge no responde. Si tampoco está, lo guardado en el build.
+// Último resultado bueno, por si el Publisher no responde. Si tampoco está, lo guardado en el build.
 const KEY_LAST = "https://drumorera.com/__social/last";
 
 const json = (body: unknown, source: string) =>
@@ -27,12 +27,12 @@ export const GET: APIRoute = async ({ locals }) => {
   const hit = await cache?.match(KEY_FRESH);
   if (hit) return json(await hit.json(), "cache");
 
-  const token = env.DFORGE_ANALYTICS_TOKEN;
-  if (token && (env.DFORGE || env.DFORGE_BASE_URL)) {
+  const token = env.ANALYTICS_TOKEN;
+  if (token && (env.PUBLISHER || env.ANALYTICS_BASE_URL)) {
     try {
       // En Cloudflare, un Worker no puede llamar a otro por su URL workers.dev: va por el binding.
-      const fetcher = env.DFORGE ? env.DFORGE.fetch.bind(env.DFORGE) : fetch;
-      const base = env.DFORGE ? "https://dforge" : env.DFORGE_BASE_URL!;
+      const fetcher = env.PUBLISHER ? env.PUBLISHER.fetch.bind(env.PUBLISHER) : fetch;
+      const base = env.PUBLISHER ? "https://publisher" : env.ANALYTICS_BASE_URL!;
       const data = publicSocial(
         fromAnalytics(await fetchAnalytics(base, token, fetcher), baked.followers.facebook)
       );
@@ -41,10 +41,10 @@ export const GET: APIRoute = async ({ locals }) => {
         const store = (key: string, ttl: number) =>
           cache?.put(key, new Response(body, { headers: { "cache-control": `max-age=${ttl}` } }));
         await Promise.all([store(KEY_FRESH, FRESH_S), store(KEY_LAST, 60 * 60 * 24 * 365)]);
-        return json(data, "dforge");
+        return json(data, "publisher");
       }
     } catch (err) {
-      console.warn("[social] DForge no respondió:", err);
+      console.warn("[social] El Publisher no respondió:", err);
     }
   }
 

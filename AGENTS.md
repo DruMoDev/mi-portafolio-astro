@@ -7,7 +7,7 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 ## Stack
 
 - Astro 5.17 (salida estática con rutas `prerender = false` para la API), Tailwind 4, TypeScript 5.9.
-- Cloudflare Workers con el adaptador `@astrojs/cloudflare`: Worker `dru-portfolio`, dominio drumorera.com. Email Routing (`send_email`) para el formulario de contacto; service binding `DFORGE` al Worker `dforge-api` de tiktok-editor para las métricas de redes.
+- Cloudflare Workers con el adaptador `@astrojs/cloudflare`: Worker `dru-portfolio`, dominio drumorera.com. Email Routing (`send_email`) para el formulario de contacto; service binding `PUBLISHER` al Worker `publisher-worker` de tiktok-editor para las métricas de redes (token de solo lectura `ANALYTICS_TOKEN`).
 - PostHog (UE) para analítica, con aviso de cookies.
 - Vitest, Prettier, ESLint (typescript-eslint estricto + eslint-plugin-astro), knip, Husky + lint-staged.
 

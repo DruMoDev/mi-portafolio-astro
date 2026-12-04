@@ -1,4 +1,4 @@
-// Convierte la analítica de tiktok-editor (GET /api/analytics de DForge) en los datos públicos
+// Convierte la analítica de tiktok-editor (GET /api/analytics del Publisher) en los datos públicos
 // de la web. Sin dependencias: lo usan el script `social:sync`, el endpoint /api/social y los tests.
 import type { Network } from "../types";
 
@@ -127,7 +127,7 @@ export function fromAnalytics(payload: AnalyticsPayload, facebookFollowers: numb
   };
 }
 
-/** Lee la analítica de DForge. `fetcher` permite usar un service binding desde el Worker. */
+/** Lee la analítica del Publisher. `fetcher` permite usar un service binding desde el Worker. */
 export async function fetchAnalytics(
   baseUrl: string,
   token: string,
@@ -136,7 +136,7 @@ export async function fetchAnalytics(
   const res = await fetcher(`${baseUrl.replace(/\/+$/, "")}/api/analytics`, {
     headers: { authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error(`DForge respondió ${res.status}`);
+  if (!res.ok) throw new Error(`El Publisher respondió ${res.status}`);
   const body = (await res.json()) as { data?: AnalyticsPayload } & AnalyticsPayload;
   const data = body.data ?? body;
   if (!Array.isArray(data.videos) || !Array.isArray(data.profiles)) {
