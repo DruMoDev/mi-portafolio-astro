@@ -46,6 +46,9 @@ export interface AnalyticsPayload {
 // Tope de espera al Publisher: si se cuelga, la web sigue con lo último que tenía.
 const TIMEOUT_MS = 8000;
 
+/** Con menos vídeos no hay sección de vídeos, ni `social:sync` sobrescribe lo guardado. */
+export const MIN_VIDEOS = 5;
+
 const NETWORKS: Network[] = ["tiktok", "instagram", "youtube"];
 const FOLLOWER_LABELS = /^(seguidores|suscriptores|followers|subscribers)$/i;
 // Solo miniaturas de YouTube: las de TikTok e Instagram son URLs firmadas que caducan.

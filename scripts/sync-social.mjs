@@ -9,10 +9,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fetchAnalytics, fromAnalytics } from "../src/lib/social-sync.ts";
+import { MIN_VIDEOS, fetchAnalytics, fromAnalytics } from "../src/lib/social-sync.ts";
 
 const OUT = new URL("../src/data/social.json", import.meta.url);
-const MIN_VIDEOS = 5;
 
 async function credentials() {
   if (process.env.ANALYTICS_BASE_URL && process.env.ANALYTICS_TOKEN) {

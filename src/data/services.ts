@@ -8,7 +8,7 @@ export type ServiceId =
 
 export type WhoId = "negocio" | "vender" | "aprender" | "marca";
 
-export type ServiceIcon = "zap" | "window" | "bag" | "compass" | "users" | "clapper";
+type ServiceIcon = "zap" | "window" | "bag" | "compass" | "users" | "clapper";
 export type WhoIcon = "store" | "cart" | "cap" | "megaphone";
 
 export interface Service {

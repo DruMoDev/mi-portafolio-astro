@@ -11,7 +11,7 @@
 //
 // Tipos hast mínimos propios: así no dependemos de paquetes que solo vienen de rebote.
 
-export interface HastText {
+interface HastText {
   type: "text";
   value: string;
 }
@@ -22,7 +22,7 @@ export interface HastElement {
   children: HastNode[];
   data?: { meta?: string | null | undefined } | undefined;
 }
-export interface HastOther {
+interface HastOther {
   type: "comment" | "doctype" | "raw";
   value?: string;
 }
@@ -45,7 +45,7 @@ export interface PasoIndice {
 const CIERRE = /^(checklist|fuentes)\b/i;
 
 /** Los `##` que cierran la guía (checklist y fuentes) no cuentan como pasos. */
-export function esCierre(titulo: string): boolean {
+function esCierre(titulo: string): boolean {
   return CIERRE.test(titulo.trim());
 }
 

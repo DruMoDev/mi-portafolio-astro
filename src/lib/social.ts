@@ -1,6 +1,6 @@
 import data from "../data/social.json";
 import type { Network } from "../types";
-import type { SocialData, Video } from "./social-sync";
+import { MIN_VIDEOS, type SocialData, type Video } from "./social-sync";
 
 export type { SocialData, Video };
 
@@ -11,8 +11,7 @@ export const networkNames: Record<Network, string> = {
   youtube: "YouTube",
 };
 
-export const MIN_VIDEOS = 5;
-export const MAX_VIDEOS = 8;
+const MAX_VIDEOS = 8;
 
 /** Último resultado guardado por `npm run social:sync`. En producción se refresca con /api/social. */
 export function getSocial(): SocialData {
