@@ -619,7 +619,8 @@ const shapeVars = (s: (typeof services)[number]) =>
   }
   .linkish {
     font-size: 15px;
-    color: var(--soft);
+    /* Un punto más oscuro que --soft: sobre el fondo teñido del panel, --soft no llega a AA. */
+    color: #66666b;
     text-underline-offset: 4px;
   }
   .linkish:hover {
