@@ -120,11 +120,14 @@ export function rehypeGuiaPasos() {
     }
 
     // Cada id final se reserva, para que un sufijo ("paso-1") no choque con un título que ya se llama así.
+    // También el de su título (`<id>-titulo`), que comparte espacio con los ids de los pasos.
     const usados = new Set<string>();
     const idUnico = (base: string) => {
       let id = base;
-      for (let n = 1; usados.has(id); n++) id = `${base}-${String(n)}`;
-      usados.add(id);
+      for (let n = 1; usados.has(id) || usados.has(`${id}-titulo`); n++) {
+        id = `${base}-${String(n)}`;
+      }
+      usados.add(id).add(`${id}-titulo`);
       return id;
     };
 
