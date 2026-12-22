@@ -8,7 +8,7 @@ export const prerender = false;
 const limiter = createRateLimiter(5, 10 * 60_000);
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  const env = locals.runtime?.env ?? {};
+  const env = locals.runtime.env;
   const binding = env.SEND_EMAIL;
 
   const send = binding

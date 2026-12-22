@@ -106,13 +106,14 @@ export function fromAnalytics(payload: AnalyticsPayload, facebookFollowers: numb
     const best = nets
       .filter(([, n]) => typeof n.url === "string" && n.url.startsWith("https://"))
       .sort((a, b) => views(b[1]) - views(a[1]))[0];
-    if (!title || !best || !v.key) continue;
+    const bestUrl = best?.[1].url;
+    if (!title || !best || !bestUrl || !v.key) continue;
     const date = (v.published ?? "").slice(0, 10);
     videos.push({
       id: v.key,
       network: best[0],
       title,
-      url: cleanUrl(best[1].url!),
+      url: cleanUrl(bestUrl),
       ...(v.thumbnail && STABLE_THUMB.test(v.thumbnail) ? { thumbnail: v.thumbnail } : {}),
       views: sum,
       ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? { publishedAt: date } : {}),
@@ -136,7 +137,7 @@ export async function fetchAnalytics(
   const res = await fetcher(`${baseUrl.replace(/\/+$/, "")}/api/analytics`, {
     headers: { authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error(`El Publisher respondió ${res.status}`);
+  if (!res.ok) throw new Error(`El Publisher respondió ${String(res.status)}`);
   const body = (await res.json()) as { data?: AnalyticsPayload } & AnalyticsPayload;
   const data = body.data ?? body;
   if (!Array.isArray(data.videos) || !Array.isArray(data.profiles)) {

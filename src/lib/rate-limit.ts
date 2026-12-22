@@ -12,7 +12,10 @@ export function createRateLimiter(limit: number, windowMs: number) {
     }
     recent.push(now);
     hits.set(key, recent);
-    if (hits.size > 5000) hits.delete(hits.keys().next().value!);
+    if (hits.size > 5000) {
+      const oldest = hits.keys().next();
+      if (!oldest.done) hits.delete(oldest.value);
+    }
     return true;
   };
 }

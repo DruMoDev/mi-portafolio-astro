@@ -83,8 +83,8 @@ describe("fromAnalytics", () => {
   });
 
   it("no usa miniaturas firmadas que caducan", () => {
-    expect(data.videos[1].thumbnail).toBeUndefined();
-    expect(data.videos[1].views).toBe(0);
+    expect(data.videos[1]?.thumbnail).toBeUndefined();
+    expect(data.videos[1]?.views).toBe(0);
   });
 });
 
@@ -106,9 +106,9 @@ describe("limpieza", () => {
 describe("fetchAnalytics", () => {
   it("manda el token y desenvuelve `data`", async () => {
     let auth = "";
-    const fake = (async (_url: string, init?: RequestInit) => {
+    const fake = ((_url: string, init?: RequestInit) => {
       auth = new Headers(init?.headers).get("authorization") ?? "";
-      return new Response(JSON.stringify({ data: { profiles: [], videos: [] } }));
+      return Promise.resolve(new Response(JSON.stringify({ data: { profiles: [], videos: [] } })));
     }) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev/", "tok", fake)).resolves.toEqual({
       profiles: [],
@@ -118,9 +118,9 @@ describe("fetchAnalytics", () => {
   });
 
   it("falla si el Publisher no responde 200 o el cuerpo no es analítica", async () => {
-    const status = (async () => new Response("no", { status: 403 })) as typeof fetch;
+    const status = (() => Promise.resolve(new Response("no", { status: 403 }))) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev", "t", status)).rejects.toThrow("403");
-    const empty = (async () => new Response("{}")) as typeof fetch;
+    const empty = (() => Promise.resolve(new Response("{}"))) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev", "t", empty)).rejects.toThrow();
   });
 });

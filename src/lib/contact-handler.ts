@@ -4,9 +4,9 @@ import type { RateLimiter } from "./rate-limit";
 
 export interface ContactDeps {
   /** Envía el email ya montado. Sin él (desarrollo) el envío se simula. */
-  send?: (raw: string, from: string, to: string) => Promise<void>;
-  from?: string;
-  to?: string;
+  send?: ((raw: string, from: string, to: string) => Promise<void>) | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
   dev: boolean;
   limiter: RateLimiter;
   now: () => number;

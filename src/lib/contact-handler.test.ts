@@ -27,10 +27,11 @@ describe("handleContact", () => {
     const res = await handleContact(request(body), d);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
-    const [raw, from, to] = (d.send as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(from).toBe("web@drumorera.com");
-    expect(to).toBe("dru@example.com");
-    expect(raw).toMatch(/^Reply-To: ana@gmail\.com$/m);
+    expect(d.send).toHaveBeenCalledWith(
+      expect.stringMatching(/^Reply-To: ana@gmail\.com$/m),
+      "web@drumorera.com",
+      "dru@example.com"
+    );
   });
 
   it("JSON inválido → 400", async () => {
@@ -40,7 +41,7 @@ describe("handleContact", () => {
   it("datos que no validan → 400 con el motivo", async () => {
     const res = await handleContact(request({ ...body, email: "x" }), deps());
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe("Revisa el email, parece que falta algo.");
+    expect(await res.json()).toMatchObject({ error: "Revisa el email, parece que falta algo." });
   });
 
   it("campo trampa relleno → 200 sin enviar", async () => {
@@ -104,7 +105,7 @@ describe("buildMime", () => {
     const raw = buildMime({ ...base, subject: "Mensaje de Begoña", text: "¿Qué tal?" });
     expect(raw).toMatch(/^Subject: =\?UTF-8\?B\?.+\?=$/m);
     expect(raw).toContain("Content-Type: text/plain; charset=utf-8");
-    const encoded = raw.split("\r\n\r\n")[1].replace(/\r\n/g, "");
+    const encoded = (raw.split("\r\n\r\n")[1] ?? "").replace(/\r\n/g, "");
     expect(Buffer.from(encoded, "base64").toString("utf8")).toBe("¿Qué tal?");
   });
 

@@ -20,7 +20,7 @@ const json = (body: unknown, source: string) =>
   });
 
 export const GET: APIRoute = async ({ locals }) => {
-  const env = locals.runtime?.env ?? {};
+  const env = locals.runtime.env;
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
   const baked = getSocial();
 
@@ -28,18 +28,21 @@ export const GET: APIRoute = async ({ locals }) => {
   if (hit) return json(await hit.json(), "cache");
 
   const token = env.ANALYTICS_TOKEN;
-  if (token && (env.PUBLISHER || env.ANALYTICS_BASE_URL)) {
+  // En Cloudflare, un Worker no puede llamar a otro por su URL workers.dev: va por el binding.
+  const base = env.PUBLISHER ? "https://publisher" : env.ANALYTICS_BASE_URL;
+  if (token && base) {
     try {
-      // En Cloudflare, un Worker no puede llamar a otro por su URL workers.dev: va por el binding.
       const fetcher = env.PUBLISHER ? env.PUBLISHER.fetch.bind(env.PUBLISHER) : fetch;
-      const base = env.PUBLISHER ? "https://publisher" : env.ANALYTICS_BASE_URL!;
       const data = publicSocial(
         fromAnalytics(await fetchAnalytics(base, token, fetcher), baked.followers.facebook)
       );
       if (data) {
         const body = JSON.stringify(data);
         const store = (key: string, ttl: number) =>
-          cache?.put(key, new Response(body, { headers: { "cache-control": `max-age=${ttl}` } }));
+          cache?.put(
+            key,
+            new Response(body, { headers: { "cache-control": `max-age=${String(ttl)}` } })
+          );
         await Promise.all([store(KEY_FRESH, FRESH_S), store(KEY_LAST, 60 * 60 * 24 * 365)]);
         return json(data, "publisher");
       }

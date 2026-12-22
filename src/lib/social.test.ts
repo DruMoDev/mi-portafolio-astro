@@ -11,10 +11,10 @@ import {
 import type { Video } from "./social";
 
 const video = (i: number, extra: Partial<Video> = {}): Video => ({
-  id: `v${i}`,
+  id: `v${String(i)}`,
   network: "tiktok",
-  title: `Vídeo ${i}`,
-  url: `https://www.tiktok.com/@soydruia/video/${i}`,
+  title: `Vídeo ${String(i)}`,
+  url: `https://www.tiktok.com/@soydruia/video/${String(i)}`,
   views: i * 1000,
   publishedAt: `2026-10-${String(i + 1).padStart(2, "0")}`,
   ...extra,
@@ -31,7 +31,7 @@ describe("selectVideoSets", () => {
   it("los más vistos van por vistas y como máximo 8", () => {
     const sets = selectVideoSets([1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => video(i)));
     expect(sets?.top).toHaveLength(8);
-    expect(sets?.top[0].id).toBe("v9");
+    expect(sets?.top[0]?.id).toBe("v9");
     expect(sets?.top.at(-1)?.id).toBe("v2");
   });
 
@@ -41,7 +41,11 @@ describe("selectVideoSets", () => {
   });
 
   it("sin 5 vídeos con fecha no hay «Últimos»", () => {
-    const list = [1, 2, 3, 4, 5].map((i) => video(i, i > 3 ? { publishedAt: undefined } : {}));
+    const list = [1, 2, 3, 4, 5].map((i) => {
+      const v = video(i);
+      if (i > 3) delete v.publishedAt;
+      return v;
+    });
     expect(selectVideoSets(list)?.latest).toEqual([]);
     expect(selectVideoSets(list)?.top).toHaveLength(5);
   });
@@ -99,7 +103,7 @@ describe("publicSocial", () => {
     expect(out).toMatchObject({ followers: 5458, views: 310550, updatedAt: "2026-10-29" });
     expect(out?.followedOn).toBe("Instagram, Facebook, YouTube y TikTok");
     expect(out?.top).toHaveLength(8);
-    expect(out?.latest[0].id).toBe("v10");
+    expect(out?.latest[0]?.id).toBe("v10");
   });
 
   it("null si no hay vídeos suficientes", () => {

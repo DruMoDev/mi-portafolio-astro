@@ -15,8 +15,8 @@ export function serviceIndexFromHash(hash: string, list: Service[] = allServices
 
 export function summaryText(matches: Service[]): string {
   const names = matches.map((s) => s.inline);
-  const joined =
-    names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}` : names[0];
+  const last = names.pop() ?? "";
+  const joined = names.length > 0 ? `${names.join(", ")} y ${last}` : last;
   const noun = matches.length === 1 ? "servicio" : "servicios";
-  return `Te encajan ${matches.length} ${noun}: ${joined}.`;
+  return `Te encajan ${String(matches.length)} ${noun}: ${joined}.`;
 }

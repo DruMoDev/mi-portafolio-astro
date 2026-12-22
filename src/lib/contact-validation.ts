@@ -34,7 +34,10 @@ export function validateContact(
 ): { ok: true; data: ContactInput } | { ok: false; error: string } {
   if (!input || typeof input !== "object") return { ok: false, error: "invalid" };
   const raw = input as Record<string, unknown>;
-  const text = (key: string) => (typeof raw[key] === "string" ? (raw[key] as string).trim() : null);
+  const text = (key: string) => {
+    const value = raw[key];
+    return typeof value === "string" ? value.trim() : null;
+  };
   const name = text("name");
   const email = text("email");
   const message = text("message");

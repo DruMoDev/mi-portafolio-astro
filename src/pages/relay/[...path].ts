@@ -23,7 +23,7 @@ export const ALL: APIRoute = async ({ request }) => {
   const res = await fetch(`https://${host}${path}${url.search}`, {
     method: request.method,
     headers,
-    body: hasBody ? request.body : undefined,
+    ...(hasBody ? { body: request.body } : {}),
     redirect: "manual",
   });
   const out = new Headers(res.headers);

@@ -31,13 +31,16 @@ export function selectVideoSets(videos: Video[]): { top: Video[]; latest: Video[
   const valid = videos.filter(isValid);
   if (valid.length < MIN_VIDEOS) return null;
   const top = [...valid].sort((a, b) => b.views - a.views).slice(0, MAX_VIDEOS);
-  const dated = valid.filter((v) => v.publishedAt && !Number.isNaN(Date.parse(v.publishedAt)));
+  const dated = valid
+    .map((video) => ({ video, time: Date.parse(video.publishedAt ?? "") }))
+    .filter(({ time }) => !Number.isNaN(time));
   const latest =
     dated.length < MIN_VIDEOS
       ? []
       : dated
-          .sort((a, b) => Date.parse(b.publishedAt!) - Date.parse(a.publishedAt!))
-          .slice(0, MAX_VIDEOS);
+          .sort((a, b) => b.time - a.time)
+          .slice(0, MAX_VIDEOS)
+          .map(({ video }) => video);
   return { top, latest };
 }
 
@@ -70,7 +73,8 @@ export function followedOn(followers: Record<Network, number>): string {
     .filter((n) => followers[n] > 0)
     .sort((a, b) => followers[b] - followers[a])
     .map((n) => networkNames[n]);
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : (names[0] ?? "");
+  const last = names.pop() ?? "";
+  return names.length > 0 ? `${names.join(", ")} y ${last}` : last;
 }
 
 export interface PublicSocial {
