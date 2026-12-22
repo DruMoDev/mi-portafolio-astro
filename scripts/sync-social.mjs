@@ -27,7 +27,13 @@ async function credentials() {
 
 const previous = JSON.parse(await readFile(OUT, "utf8"));
 const { base, token } = await credentials();
-const data = fromAnalytics(await fetchAnalytics(base, token), previous.followers?.facebook ?? 0);
+const data = fromAnalytics(await fetchAnalytics(base, token), {
+  tiktok: 0,
+  instagram: 0,
+  youtube: 0,
+  facebook: 0,
+  ...previous.followers,
+});
 
 if (data.videos.length < MIN_VIDEOS) {
   console.error(`Solo hay ${data.videos.length} vídeos: no sobrescribo social.json.`);

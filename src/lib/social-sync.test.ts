@@ -56,10 +56,25 @@ const payload: AnalyticsPayload = {
 };
 
 describe("fromAnalytics", () => {
-  const data = fromAnalytics(payload, 2400);
+  const previos = { instagram: 1, tiktok: 2, youtube: 3, facebook: 2400 };
+  const data = fromAnalytics(payload, previos);
 
   it("suma los seguidores por red y conserva Facebook a mano", () => {
     expect(data.followers).toEqual({ instagram: 2514, tiktok: 249, youtube: 295, facebook: 2400 });
+  });
+
+  it("si una red no viene o trae un valor que no es un número positivo, se queda el anterior", () => {
+    const profiles = [
+      { network: "instagram", stats: [{ label: "Seguidores", value: Number.NaN }] },
+      { network: "tiktok", stats: [{ label: "Seguidores", value: 0 }] },
+    ];
+    expect(fromAnalytics({ profiles, videos: [] }, previos).followers).toEqual(previos);
+  });
+
+  it("no revienta con vídeos mal formados: los salta", () => {
+    const videos = [null, { key: "x", title: 5, state: "published" }] as unknown;
+    const raro = { profiles: [], videos } as AnalyticsPayload;
+    expect(fromAnalytics(raro, previos).videos).toEqual([]);
   });
 
   it("las visualizaciones totales incluyen todas las redes y los vídeos largos", () => {
@@ -106,8 +121,10 @@ describe("limpieza", () => {
 describe("fetchAnalytics", () => {
   it("manda el token y desenvuelve `data`", async () => {
     let auth = "";
+    let signal: AbortSignal | null | undefined;
     const fake = ((_url: string, init?: RequestInit) => {
       auth = new Headers(init?.headers).get("authorization") ?? "";
+      signal = init?.signal;
       return Promise.resolve(new Response(JSON.stringify({ data: { profiles: [], videos: [] } })));
     }) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev/", "tok", fake)).resolves.toEqual({
@@ -115,6 +132,8 @@ describe("fetchAnalytics", () => {
       videos: [],
     });
     expect(auth).toBe("Bearer tok");
+    // Con tope de tiempo: un Publisher colgado no deja la respuesta esperando.
+    expect(signal).toBeInstanceOf(AbortSignal);
   });
 
   it("falla si el Publisher no responde 200 o el cuerpo no es analítica", async () => {
