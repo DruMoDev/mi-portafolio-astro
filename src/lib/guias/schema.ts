@@ -16,14 +16,17 @@ export interface GuiaSchema {
 
 export function guideJsonLd(guia: GuiaSchema, url: string): Record<string, unknown>[] {
   const base = siteConfig.url;
+  // Un HowTo sin pasos no es válido: esa guía sale como Article.
+  const howTo = guia.howTo && guia.pasos.length > 0;
   const principal: Record<string, unknown> = {
-    "@type": guia.howTo ? "HowTo" : "Article",
+    "@type": howTo ? "HowTo" : "Article",
     "@id": `${url}#guia`,
     url,
     mainEntityOfPage: url,
     name: guia.title,
     headline: guia.title,
     description: guia.description,
+    image: `${url.replace(/\/?$/, "/")}og.png`,
     datePublished: guia.publishedAt.toISOString(),
     dateModified: guia.updatedAt.toISOString(),
     author: { "@id": `${base}/#person` },
@@ -38,7 +41,7 @@ export function guideJsonLd(guia: GuiaSchema, url: string): Record<string, unkno
       cssSelector: ".guia-cerrada",
     };
   }
-  if (guia.howTo) {
+  if (howTo) {
     principal.step = guia.pasos.map((p, i) => ({
       "@type": "HowToStep",
       position: i + 1,
@@ -49,7 +52,7 @@ export function guideJsonLd(guia: GuiaSchema, url: string): Record<string, unkno
 
   const migas = [
     { name: "Inicio", item: `${base}/` },
-    { name: "Guías", item: `${base}/guias` },
+    { name: "Guías", item: `${base}/guias/` },
     { name: guia.title, item: url },
   ];
   return [

@@ -16,7 +16,7 @@ const { guias } = Astro.props;
       <h2 id="sigue-con">Sigue con</h2>
       <div class="rel-list">
         {guias.map((g): unknown => (
-          <a href={`/guias/${g.id}`}>
+          <a href={`/guias/${g.id}/`}>
             <b>{g.data.title}</b>
             <span>{g.data.description}</span>
             <em>{minutosDeLectura(g.body ?? "")} min</em>

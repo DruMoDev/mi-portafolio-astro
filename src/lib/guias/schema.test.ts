@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guideJsonLd, type GuiaSchema } from "./schema";
 
-const URL_GUIA = "https://drumorera.com/guias/como-crear-una-skill-que-funcione";
+const URL_GUIA = "https://drumorera.com/guias/como-crear-una-skill-que-funcione/";
 const base: GuiaSchema = {
   title: "Cómo crear una skill que funcione",
   description: "Qué es una skill y cómo comprobar que funciona.",
@@ -36,6 +36,7 @@ describe("guideJsonLd", () => {
       author: { "@id": "https://drumorera.com/#person" },
       inLanguage: "es",
       url: URL_GUIA,
+      image: `${URL_GUIA}og.png`,
     });
     expect(guia?.step).toEqual([
       {
@@ -67,12 +68,19 @@ describe("guideJsonLd", () => {
     expect(art).not.toHaveProperty("step");
   });
 
+  it("howTo sin pasos da un Article: un HowTo sin pasos no es válido", () => {
+    const nodos = guideJsonLd({ ...base, pasos: [] }, URL_GUIA);
+    expect(tipo(nodos, "HowTo")).toBeUndefined();
+    expect(tipo(nodos, "Article")).not.toHaveProperty("step");
+  });
+
   it("breadcrumb con 3 elementos y la URL final de la guía", () => {
     const bc = tipo(guideJsonLd(base, URL_GUIA), "BreadcrumbList");
     const items = bc?.itemListElement as { position: number; name: string; item: string }[];
     expect(items).toHaveLength(3);
     expect(items.map((i) => i.name)).toEqual(["Inicio", "Guías", base.title]);
     expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
+    expect(items[1]?.item).toBe("https://drumorera.com/guias/");
     expect(items[2]?.item).toBe(URL_GUIA);
     expect(items[0]?.item).toBe("https://drumorera.com/");
   });

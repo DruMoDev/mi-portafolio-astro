@@ -23,7 +23,7 @@ const enGuias = Astro.url.pathname.startsWith("/guias");
       <div class="links">
         <a href={`${base}#servicios`}>Servicios</a>
         {showVideos && <a href={`${base}#videos`}>Vídeos</a>}
-        <a href="/guias" class:list={{ on: enGuias }} aria-current={enGuias ? "page" : undefined}
+        <a href="/guias/" class:list={{ on: enGuias }} aria-current={enGuias ? "page" : undefined}
           >Guías</a
         >
         <a href={`${base}#contacto`}>Contacto</a>
