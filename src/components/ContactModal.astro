@@ -152,6 +152,7 @@ const chips = [
   let opener: HTMLElement | null = null;
   let mine: string[] = [];
   let hideTimer = 0;
+  let focusTimer = 0;
 
   addEventListener("who:change", (e) => {
     const picked = (e as CustomEvent<{ picked: WhoId[] }>).detail.picked;
@@ -178,7 +179,11 @@ const chips = [
     });
     back.hidden = n === 0;
     fwd.textContent = n === 2 ? "Enviar" : "Siguiente";
-    setTimeout(() => inputs[n].focus({ preventScroll: true }), reduce.matches ? 0 : 350);
+    clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(
+      () => inputs[n].focus({ preventScroll: true }),
+      reduce.matches ? 0 : 350
+    );
   }
 
   function showResult(view: HTMLElement | null) {
@@ -210,6 +215,8 @@ const chips = [
 
   function close() {
     if (modal.hidden) return;
+    // Si se cierra antes de que el campo coja el foco, que no se lo quite al botón que abrió.
+    clearTimeout(focusTimer);
     track("contact_closed", { step: reached + 1, sent });
     modal.classList.remove("open");
     document.body.classList.remove("lock");
@@ -248,7 +255,8 @@ const chips = [
     ].filter((el) => !el.closest("[inert], [hidden], .trap") && el.offsetParent !== null);
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (!modal.contains(document.activeElement) || document.activeElement === form) {
+    // Fuera de la lista (el fondo, la hoja o el título de un resultado) también cuenta como fuera.
+    if (!focusables.includes(document.activeElement as HTMLElement)) {
       e.preventDefault();
       (e.shiftKey ? last : first).focus();
     } else if (e.shiftKey && document.activeElement === first) {
@@ -352,14 +360,16 @@ const chips = [
     inset: 0;
     z-index: 50;
     display: grid;
-    place-items: center;
     padding: 16px;
+    /* Si la hoja no cabe (móvil en horizontal), el modal se desplaza: antes quedaba recortada. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .modal[hidden] {
     display: none;
   }
   .scrim {
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: rgba(10, 10, 20, 0.35);
     backdrop-filter: blur(6px);
@@ -372,6 +382,7 @@ const chips = [
   .sheet {
     outline: none;
     position: relative;
+    margin: auto;
     width: min(520px, 100%);
     background: #fff;
     border-radius: 26px;
