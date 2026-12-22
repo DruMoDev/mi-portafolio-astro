@@ -111,6 +111,12 @@ const guia = Astro.params.slug ?? "";
     nota?.remove();
   }
 
+  // Al corregir el email se quita el aviso: no hay que esperar a reenviar.
+  input?.addEventListener("input", () => {
+    if (err) err.textContent = "";
+    input.removeAttribute("aria-invalid");
+  });
+
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!input || !err || !campo) return;
@@ -127,7 +133,10 @@ const guia = Astro.params.slug ?? "";
       return;
     }
     if (boton?.disabled) return;
-    if (boton) boton.disabled = true;
+    if (boton) {
+      boton.disabled = true;
+      boton.setAttribute("aria-busy", "true");
+    }
     void unlockGuide(valor, guia, fetch, { local: almacen(), session: sesion() }, desbloquear, {
       website: trampa?.value ?? "",
     });
@@ -189,7 +198,8 @@ const guia = Astro.params.slug ?? "";
   .gate-card {
     pointer-events: auto;
     position: sticky;
-    top: calc(50vh - 170px);
+    /* En pantallas bajas (móvil en horizontal) la tarjeta no se mete bajo la cabecera. */
+    top: max(calc(var(--header-h) + 60px), calc(50vh - 170px));
     margin: 0 auto;
     width: min(460px, 100%);
     padding: 28px;
@@ -245,7 +255,7 @@ const guia = Astro.params.slug ?? "";
     caret-color: var(--accent);
   }
   .gate-form input::placeholder {
-    color: #767680;
+    color: #6e6e73;
   }
   .gate-form button {
     padding: 11px 18px;
