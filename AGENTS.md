@@ -7,7 +7,7 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 ## Stack
 
 - Astro 5.17 (salida estática con rutas `prerender = false` para la API), Tailwind 4, TypeScript 5.9.
-- Cloudflare Workers con el adaptador `@astrojs/cloudflare`: Worker `dru-portfolio`, dominio drumorera.com. Email Routing (`send_email`) para el formulario de contacto; service binding `PUBLISHER` al Worker `publisher-worker` de tiktok-editor para las métricas de redes (token de solo lectura `ANALYTICS_TOKEN`).
+- Cloudflare Workers con el adaptador `@astrojs/cloudflare`: Worker `dru-portfolio`, dominio drumorera.com. Email Routing (`send_email`) para el formulario de contacto; service binding `PUBLISHER` al Worker `publisher-worker` de tiktok-editor para las métricas de redes (token de solo lectura `ANALYTICS_TOKEN`); D1 propia `dru-web-leads` (binding `LEADS`, esquema en `migrations/`) para los leads del muro de las guías.
 - PostHog (UE) para analítica, con aviso de cookies.
 - Vitest, Prettier, ESLint (typescript-eslint estricto + eslint-plugin-astro), knip, Husky + lint-staged.
 
@@ -17,8 +17,9 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 - dev: `npm run dev`
 - test: `npm run test`
 - lint: `npm run lint`
-- tipos: `npm run type-check` (astro check) y `npm run typecheck` (tsc con la deuda congelada)
+- tipos: `npm run type-check` (astro check) y `npm run typecheck` (tsc estricto sobre los `.ts`)
 - formato: `npm run format` / `npm run format:check`
+- código sin uso: `node_modules/.bin/knip`
 - build: `npm run build`
 - métricas de redes: `npm run social:sync`
 - desplegar: automático con Workers Builds en cada push a `main` (ver README); a mano solo en una emergencia, `npm run build && npx wrangler deploy`
@@ -26,13 +27,17 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 
 ## Mapa del código
 
-- `src/pages/`: rutas (portada, `/links`, `/privacidad`, `api/` con contacto y redes, `relay/`).
-- `src/components/`: componentes de Astro de la web (escenario de servicios, anillo de vídeos, modal de contacto...).
-- `src/lib/`: lógica pura y testeada (validación y envío de contacto, redes, configuración, analítica).
+- `src/pages/`: rutas (portada, `/guias` y `/guias/<slug>` con su `og.png`, `/links`, `/privacidad`, 404, `llms.txt`, `api/` con contacto, leads, redes y país, `relay/` hacia PostHog).
+- `src/content/guias/`: las guías en Markdown; su esquema, en `src/content.config.ts`.
+- `src/components/`: componentes de Astro de la web (escenario de servicios, anillo de vídeos, modal de contacto...); los de las guías, en `guias/`.
+- `src/layouts/`: la plantilla base de todas las páginas.
+- `src/lib/`: lógica pura y testeada (validación y envío de contacto, límite por IP, relay, redes, configuración, analítica); `guias/` (pasos, muro, índice, datos estructurados) y `leads/` (alta y visitas sobre la D1).
 - `src/data/`: datos editables (`site.ts`, `services.ts`, `social.json`).
 - `src/styles/`, `src/assets/`: estilos globales e imágenes.
 - `public/`: estáticos servidos tal cual (`_redirects`, `robots.txt`, iconos); `llms.txt` lo genera `src/pages/llms.txt.ts`.
+- `migrations/`: esquema de la D1 de leads (zona protegida).
 - `scripts/`: preparación del entorno y sincronización de métricas.
+- `.agents/skills/`: skills del proyecto (`analiticas`).
 - `docs/superpowers/`: diseños (`specs/`), planes (`plans/`) y prototipos HTML aprobados (`prototypes/`).
 
 ## Reglas del proyecto
