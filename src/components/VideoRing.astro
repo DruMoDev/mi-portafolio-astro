@@ -115,6 +115,13 @@ const ringSets = [
   const wrap = section?.querySelector<HTMLElement>(".ring-wrap");
   if (section && wrap) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let kbFocus = false;
+    wrap.addEventListener("focusin", (e) => {
+      kbFocus = e.target instanceof Element && e.target.matches(":focus-visible");
+    });
+    wrap.addEventListener("focusout", () => {
+      kbFocus = false;
+    });
     const rings = [...wrap.querySelectorAll<HTMLElement>(".ring")];
     // Grados por milisegundo del giro automático: una vuelta cada 30 s, sin pararse nunca.
     const AUTO = 360 / 30_000;
@@ -145,7 +152,9 @@ const ringSets = [
       if (!dragging) {
         ry += vel;
         vel *= 0.94;
-        if (!reduce.matches) ry -= AUTO * dt;
+        // Con el foco de teclado en una tarjeta el anillo espera: si no, la tarjeta enfocada
+        // acababa detrás, invisible.
+        if (!reduce.matches && !kbFocus) ry -= AUTO * dt;
       }
       ring.style.setProperty("--ry", `${ry}deg`);
       const list = cards();
