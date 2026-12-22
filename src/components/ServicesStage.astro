@@ -143,6 +143,7 @@ const shapeVars = (s: (typeof services)[number]) =>
   let busy = false;
   let swapTimer = 0;
   let busyTimer = 0;
+  let morphTimer = 0;
 
   function placePill() {
     const t = tabs[cur];
@@ -192,8 +193,12 @@ const shapeVars = (s: (typeof services)[number]) =>
     obj.style.setProperty("--ob", s.shape.ob);
     obj.style.setProperty("--ms", String(s.shape.ms));
     stage.style.setProperty("--bg", s.shape.bg);
-    setTimeout(() => obj.classList.remove("morphing"), instant ? 0 : 420);
-    requestAnimationFrame(() => faces[i].classList.add("on"));
+    clearTimeout(morphTimer);
+    morphTimer = window.setTimeout(() => obj.classList.remove("morphing"), instant ? 0 : 420);
+    // Si entre tanto se ha pedido otro servicio, esta cara ya no toca.
+    requestAnimationFrame(() => {
+      if (cur === i) faces[i].classList.add("on");
+    });
 
     // El texto: sale hacia arriba y entra el nuevo desde abajo, por bloques.
     clearTimeout(swapTimer);
