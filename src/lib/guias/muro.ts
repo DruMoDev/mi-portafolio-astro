@@ -1,7 +1,7 @@
 // Muro de email de las guías: el id anónimo del lead en el navegador y la validación del email.
 // Todas las funciones del storage tragan sus excepciones (Safari privado, almacenamiento
 // bloqueado o lleno): el muro se desbloquea igual en esa visita.
-import { EMAIL_RE } from "../contact-validation";
+import { isEmail } from "../contact-validation";
 
 export const LEAD_KEY = "dru-lead-id";
 
@@ -31,7 +31,7 @@ export function clearLeadId(storage: Pick<Storage, "removeItem"> | null): void {
 
 /** La misma regla que el formulario de contacto. */
 export function isValidEmail(value: string): boolean {
-  return EMAIL_RE.test(value.trim());
+  return isEmail(value.trim());
 }
 
 // Origen del lead: la UTM con la que aterriza (los enlaces de los vídeos la llevan). Va en

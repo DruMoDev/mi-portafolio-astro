@@ -118,6 +118,36 @@ describe("handleLead", () => {
     }
   });
 
+  it("un email enorme → 400 sin pasar por la expresión regular", async () => {
+    const { store } = almacenFalso();
+    const email = `a@${".".repeat(80_000)} x`;
+    const t0 = performance.now();
+    const res = await handleLead(request({ ...body, email }), deps({ store }));
+    expect(res.status).toBe(400);
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+
+  it("email con caracteres de control o que no son ASCII → 400", async () => {
+    const { store, leads } = almacenFalso();
+    for (const email of ["a\u0000b@x.com", "a\u200bb@x.com", "a\u001b[31m@x.com", "ñ@x.com"]) {
+      const res = await handleLead(request({ ...body, email }), deps({ store }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: "email" });
+    }
+    expect(leads.size).toBe(0);
+  });
+
+  it("utm con caracteres de control se guarda como null", async () => {
+    const { store, leads } = almacenFalso();
+    const utm = { source: "tik\u001b[31mtok", medium: "social", campaign: "a\nb" };
+    await handleLead(request({ ...body, utm }), deps({ store }));
+    expect(leads.get("ana@gmail.com")).toMatchObject({
+      utmSource: null,
+      utmMedium: "social",
+      utmCampaign: null,
+    });
+  });
+
   it("guía que no es un slug → 400", async () => {
     for (const guide of ["", "../etc", "Con Espacios", 3]) {
       expect((await handleLead(request({ ...body, guide }), deps())).status).toBe(400);
