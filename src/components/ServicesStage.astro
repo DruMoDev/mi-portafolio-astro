@@ -221,7 +221,13 @@ const shapeVars = (s: (typeof services)[number]) =>
     if (via) track("service_viewed", { service: s.id, via });
   }
 
-  tabs.forEach((t, k) => t.addEventListener("click", () => go(k, false, "tab")));
+  // Una pestaña es un destino explícito: interrumpe la transición en curso, como los enlaces.
+  tabs.forEach((t, k) =>
+    t.addEventListener("click", () => {
+      busy = false;
+      go(k, false, "tab");
+    })
+  );
   prevBtn.addEventListener("click", () => go(cur - 1, false, "arrow"));
   nextBtn.addEventListener("click", () => go(cur + 1, false, "arrow"));
 
@@ -391,11 +397,13 @@ const shapeVars = (s: (typeof services)[number]) =>
     z-index: 5;
     translate: 0 -50%;
   }
+  /* Medio fuera de la tarjeta, pero sin salirse de la pantalla: entre 981 y 1290 px el margen
+     lateral es menor que los 24 px y la flecha provocaba scroll horizontal. */
   .side.prev {
-    left: -24px;
+    left: max(-24px, calc((100% - 100vw) / 2 + 8px));
   }
   .side.next {
-    right: -24px;
+    right: max(-24px, calc((100% - 100vw) / 2 + 8px));
   }
   .arrow {
     width: 48px;
