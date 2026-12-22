@@ -62,7 +62,7 @@ function emailText(data: ContactInput): string {
     "",
     data.message,
     "",
-    "—",
+    "--",
     "Enviado desde el formulario de drumorera.com. Responde a este email para contestar.",
   ].join("\n");
 }
