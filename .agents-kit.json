@@ -1,17 +1,11 @@
 {
   "changelog": false,
   "setup": "scripts/preparar-entorno.sh",
-  "contenido": [
-    "docs/superpowers/",
-    "src/content/guias/"
-  ],
-  "protegido": [
-    "migrations/",
-    "wrangler.jsonc"
-  ],
+  "contenido": ["docs/superpowers/", "src/content/guias/"],
+  "protegido": ["migrations/", "wrangler.jsonc"],
   "verificar": {
     "rapido": "npm run format:check && npm run test",
-    "completo": "npm run format:check && npm run type-check && npm run test && npm run build && npm run lint && npm run typecheck"
+    "completo": "npm run format:check && npm run type-check && npm run test && npm run build && npm run lint && npm run typecheck && node_modules/.bin/knip"
   },
   "lint": {
     "fichero": {
