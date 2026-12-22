@@ -56,7 +56,7 @@ const chips = [
           <label for="f-msg">¿Qué necesitas?</label>
           <div class="chips" role="group" aria-label="Servicios que te interesan">
             {
-              chips.map((c) => (
+              chips.map((c): unknown => (
                 <button type="button" class="chip" aria-pressed="false" data-id={c.id}>
                   {c.name}
                 </button>
@@ -99,7 +99,7 @@ const chips = [
         <p>Algo ha fallado por mi lado. Puedes escribirme directamente:</p>
         <div class="alts">
           {
-            alternatives.map((a) => (
+            alternatives.map((a): unknown => (
               <a
                 class="big p"
                 href={a.href}

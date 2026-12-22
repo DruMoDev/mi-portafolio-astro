@@ -10,7 +10,7 @@ interface Props {
 const { showVideos } = Astro.props;
 const first = services[0];
 const shapeVars = (s: (typeof services)[number]) =>
-  `--w:${s.shape.w}px;--h:${s.shape.h}px;--r:${s.shape.r}px;--ob:${s.shape.ob};--tilt:${s.shape.tilt};--ms:${s.shape.ms}`;
+  `--w:${String(s.shape.w)}px;--h:${String(s.shape.h)}px;--r:${String(s.shape.r)}px;--ob:${s.shape.ob};--tilt:${s.shape.tilt};--ms:${String(s.shape.ms)}`;
 ---
 
 <section class="services" id="servicios" aria-labelledby="services-t">
@@ -27,7 +27,7 @@ const shapeVars = (s: (typeof services)[number]) =>
       <div class="tabs" role="tablist" aria-label="Servicios">
         <span class="pill" aria-hidden="true"></span>
         {
-          services.map((s, i) => (
+          services.map((s, i): unknown => (
             <button
               type="button"
               role="tab"
@@ -54,7 +54,7 @@ const shapeVars = (s: (typeof services)[number]) =>
       type="button"
       class="arrow side prev"
       data-prev
-      aria-label={`Servicio anterior: ${services.at(-1)!.name}`}
+      aria-label={`Servicio anterior: ${services.at(-1)?.name ?? ""}`}
     >
       <Icon name="left" />
     </button>
@@ -69,7 +69,7 @@ const shapeVars = (s: (typeof services)[number]) =>
     <div class="stage" style={`--bg:${first.shape.bg}`}>
       <div class="copy">
         {
-          services.map((s, i) => (
+          services.map((s, i): unknown => (
             <div
               class="panel"
               role="tabpanel"
@@ -84,7 +84,7 @@ const shapeVars = (s: (typeof services)[number]) =>
               <div class="slot">
                 <h4>Es para ti si…</h4>
                 <ul>
-                  {s.fit.map((f) => (
+                  {s.fit.map((f): unknown => (
                     <li>{f}</li>
                   ))}
                 </ul>
