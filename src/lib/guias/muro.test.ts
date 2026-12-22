@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   captureUtm,
   clearLeadId,
-  isValidEmail,
+  emailError,
   LEAD_KEY,
   readLeadId,
   readUtm,
@@ -74,16 +74,21 @@ describe("id del lead en el navegador", () => {
   });
 });
 
-describe("isValidEmail", () => {
+describe("emailError", () => {
   it("acepta emails normales, también con espacios alrededor", () => {
-    expect(isValidEmail("ana@gmail.com")).toBe(true);
-    expect(isValidEmail(" Ana@Gmail.com ")).toBe(true);
+    expect(emailError("ana@gmail.com")).toBe("");
+    expect(emailError(" Ana@Gmail.com ")).toBe("");
   });
 
   it("rechaza lo que no es un email", () => {
-    for (const v of ["", "ana@", "@gmail.com", "ana gmail.com", "ana@gmail", "a@b.co,c@d.es"]) {
-      expect(isValidEmail(v)).toBe(false);
+    for (const v of ["ana@", "@gmail.com", "ana gmail.com", "ana@gmail", "a@b.co,c@d.es"]) {
+      expect(emailError(v)).toBe("Revisa el email, parece que falta algo.");
     }
+  });
+
+  it("dice qué pasa si está vacío o lleva acentos o eñes", () => {
+    expect(emailError("  ")).toBe("Escribe tu email para seguir.");
+    expect(emailError("peña@gmail.com")).toBe("Escribe el email sin acentos ni eñes, por favor.");
   });
 });
 

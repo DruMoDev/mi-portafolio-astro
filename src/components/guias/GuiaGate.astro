@@ -44,13 +44,7 @@ const guia = Astro.params.slug ?? "";
 </div>
 
 <script>
-  import {
-    captureUtm,
-    isValidEmail,
-    readLeadId,
-    sendVisit,
-    unlockGuide,
-  } from "../../lib/guias/muro";
+  import { captureUtm, emailError, readLeadId, sendVisit, unlockGuide } from "../../lib/guias/muro";
 
   function almacen(): Storage | null {
     try {
@@ -121,10 +115,9 @@ const guia = Astro.params.slug ?? "";
     e.preventDefault();
     if (!input || !err || !campo) return;
     const valor = input.value.trim();
-    if (!isValidEmail(valor)) {
-      err.textContent = valor
-        ? "Revisa el email, parece que le falta algo."
-        : "Escribe tu email para seguir.";
+    const aviso = emailError(valor);
+    if (aviso) {
+      err.textContent = aviso;
       input.setAttribute("aria-invalid", "true");
       campo.classList.remove("shake");
       void campo.offsetWidth;
@@ -198,8 +191,13 @@ const guia = Astro.params.slug ?? "";
   .gate-card {
     pointer-events: auto;
     position: sticky;
-    /* En pantallas bajas (móvil en horizontal) la tarjeta no se mete bajo la cabecera. */
-    top: max(calc(var(--header-h) + 60px), calc(50vh - 170px));
+    /* En pantallas bajas (móvil en horizontal) la tarjeta no se mete bajo la cabecera ni deja el
+       texto legal fuera por abajo. */
+    top: max(
+      calc(var(--header-h) + 8px),
+      min(calc(var(--header-h) + 60px), calc(100dvh - 300px)),
+      calc(50vh - 170px)
+    );
     margin: 0 auto;
     width: min(460px, 100%);
     padding: 28px;
