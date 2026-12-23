@@ -1,6 +1,8 @@
 ---
 import { siteConfig } from "../data/site";
 import { services } from "../data/services";
+// La misma fuente que carga global.css: precargada, el texto no salta al llegar (CLS en móvil).
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 
 interface Props {
   title?: string;
@@ -17,9 +19,13 @@ interface Props {
   jsonLd?: Record<string, unknown>[] | undefined;
 }
 
+// La descripción del servicio es siempre la misma; la de cada página va en su meta description.
+const SERVICE_DESCRIPTION =
+  "Programo con IA desde hace cuatro años. Automatizaciones, webs, tiendas Shopify, consultoría y mentoría de IA para negocios, y colaboraciones en vídeo con @soydruia.";
+
 const {
   title = "Dru Morera · Automatizaciones, webs e IA para tu negocio",
-  description = "Programo con IA desde hace cuatro años. Automatizaciones, webs, tiendas Shopify, consultoría y mentoría de IA para negocios, y colaboraciones en vídeo con @soydruia.",
+  description = SERVICE_DESCRIPTION,
   noindex = false,
   canonical,
   ogType = "website",
@@ -54,7 +60,7 @@ const schema = {
       "@id": `${siteConfig.url}/#service`,
       name: siteConfig.name,
       url: siteConfig.url,
-      description,
+      description: SERVICE_DESCRIPTION,
       provider: { "@id": `${siteConfig.url}/#person` },
       areaServed: "ES",
       inLanguage: "es",
@@ -87,6 +93,7 @@ const schema = {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="preload" as="font" type="font/woff2" href={geist} crossorigin />
 
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonicalUrl} />
@@ -109,4 +116,8 @@ const schema = {
   content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'"
 />
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+/>

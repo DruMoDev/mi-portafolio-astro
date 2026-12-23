@@ -53,7 +53,7 @@ export function sectionOf(el: Element | null): string {
 /** Nombre corto de la red de un enlace social (tiktok, instagram…). */
 export function networkOf(href: string): string {
   const host = new URL(href).hostname.replace(/^www\./, "");
-  return host === "youtu.be" ? "youtube" : host.split(".").slice(-2)[0];
+  return host === "youtu.be" ? "youtube" : (host.split(".").at(-2) ?? host);
 }
 
 /**

@@ -27,6 +27,13 @@ describe("validateField", () => {
 describe("validateContact", () => {
   const ok = { name: " Ana ", email: "ana@gmail.com", message: "Hola", services: ["webs"] };
 
+  it("un email enorme se rechaza por largo sin pasar por la expresión regular", () => {
+    const email = `a@${".".repeat(80_000)} x`;
+    const t0 = performance.now();
+    expect(validateContact({ ...ok, email })).toEqual({ ok: false, error: "too-long" });
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+
   it("recorta y devuelve los datos limpios", () => {
     const r = validateContact(ok);
     expect(r).toEqual({

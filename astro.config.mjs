@@ -13,7 +13,7 @@ const retiradas = slugsRetirados(leerGuiasEnBruto());
 // https://astro.build/config
 export default defineConfig({
   site: "https://drumorera.com",
-  // Todo se prerenderiza salvo las rutas con `prerender = false` (/api/contact).
+  // Todo se prerenderiza salvo las rutas con `prerender = false` (las de /api y /relay).
   output: "static",
   adapter: cloudflare({ imageService: "compile" }),
   // No usamos sesiones: así el adaptador no exige un KV.

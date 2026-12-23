@@ -104,6 +104,16 @@ function partir(titulo: string): [string, string] {
       (entradas) => {
         for (const e of entradas)
           if (e.isIntersecting) marcar(Number(e.target.getAttribute("data-step")));
+        // Tras un salto de golpe hacia arriba (tecla Inicio, sin scroll suave) ningún paso entra
+        // en la franja: si el primero queda por debajo, se vuelve al principio.
+        const primero = pasos[0];
+        if (
+          primero &&
+          !entradas.some((e) => e.isIntersecting) &&
+          primero.getBoundingClientRect().top > innerHeight * 0.35
+        ) {
+          marcar(0);
+        }
       },
       { rootMargin: "-35% 0px -60% 0px" }
     );

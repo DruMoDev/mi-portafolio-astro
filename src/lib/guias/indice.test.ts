@@ -63,15 +63,15 @@ describe("temasDe", () => {
 
 describe("indexJsonLd", () => {
   it("describe la colección con sus guías en orden y las migas", () => {
-    const url = "https://drumorera.com/guias";
+    const url = "https://drumorera.com/guias/";
     const nodos = indexJsonLd([guia("a", "IA", "2026-11-07"), guia("b", "IA", "2026-11-06")], url);
     const pagina = nodos.find((n) => n["@type"] === "CollectionPage");
     expect(pagina?.url).toBe(url);
     expect(pagina?.mainEntity).toEqual({
       "@type": "ItemList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, url: "https://drumorera.com/guias/a", name: "a" },
-        { "@type": "ListItem", position: 2, url: "https://drumorera.com/guias/b", name: "b" },
+        { "@type": "ListItem", position: 1, url: "https://drumorera.com/guias/a/", name: "a" },
+        { "@type": "ListItem", position: 2, url: "https://drumorera.com/guias/b/", name: "b" },
       ],
     });
     const migas = nodos.find((n) => n["@type"] === "BreadcrumbList");

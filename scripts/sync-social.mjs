@@ -9,10 +9,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fetchAnalytics, fromAnalytics } from "../src/lib/social-sync.ts";
+import { MIN_VIDEOS, fetchAnalytics, fromAnalytics } from "../src/lib/social-sync.ts";
 
 const OUT = new URL("../src/data/social.json", import.meta.url);
-const MIN_VIDEOS = 5;
 
 async function credentials() {
   if (process.env.ANALYTICS_BASE_URL && process.env.ANALYTICS_TOKEN) {
@@ -27,7 +26,13 @@ async function credentials() {
 
 const previous = JSON.parse(await readFile(OUT, "utf8"));
 const { base, token } = await credentials();
-const data = fromAnalytics(await fetchAnalytics(base, token), previous.followers?.facebook ?? 0);
+const data = fromAnalytics(await fetchAnalytics(base, token), {
+  tiktok: 0,
+  instagram: 0,
+  youtube: 0,
+  facebook: 0,
+  ...previous.followers,
+});
 
 if (data.videos.length < MIN_VIDEOS) {
   console.error(`Solo hay ${data.videos.length} vídeos: no sobrescribo social.json.`);

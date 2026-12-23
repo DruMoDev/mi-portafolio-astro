@@ -1,6 +1,6 @@
 // Alta de leads del muro de las guías y registro de visitas. Lógica pura con el almacén
 // inyectado (la D1 en producción, un falso en los tests), como `contact-handler.ts`.
-import { EMAIL_RE } from "../contact-validation";
+import { isEmail } from "../contact-validation";
 import type { RateLimiter } from "../rate-limit";
 import { CONSENT_TEXT, CONSENT_VERSION } from "./consent";
 
@@ -33,7 +33,9 @@ export interface VisitDeps {
   now: () => number;
 }
 
-const LIMITS = { email: 200, guide: 120, id: 64, utm: 200 };
+const LIMITS = { guide: 120, id: 64, utm: 200 };
+// Caracteres de control: fuera de la base, que luego se pinta en la terminal con `npm run leads`.
+const CONTROL = /\p{Cc}/u;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const json = (status: number, data: unknown) =>
@@ -54,13 +56,13 @@ async function leerCuerpo(request: Request): Promise<Record<string, unknown> | n
 const esGuia = (v: unknown): v is string =>
   typeof v === "string" && v.length <= LIMITS.guide && SLUG_RE.test(v);
 
-/** Un valor de UTM limpio, o null si falta, está vacío o no es texto razonable. */
+/** Un valor de UTM limpio, o null si falta, está vacío, es larguísimo o trae caracteres de control. */
 function utmValor(raw: unknown, key: string): string | null {
   if (!raw || typeof raw !== "object") return null;
   const v = (raw as Record<string, unknown>)[key];
   if (typeof v !== "string") return null;
   const t = v.trim();
-  return t && t.length <= LIMITS.utm ? t : null;
+  return t && t.length <= LIMITS.utm && !CONTROL.test(t) ? t : null;
 }
 
 export async function handleLead(request: Request, deps: LeadDeps): Promise<Response> {
@@ -69,9 +71,7 @@ export async function handleLead(request: Request, deps: LeadDeps): Promise<Resp
 
   if (body.consent !== true) return json(400, { ok: false, error: "consent" });
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!EMAIL_RE.test(email) || email.length > LIMITS.email) {
-    return json(400, { ok: false, error: "email" });
-  }
+  if (!isEmail(email)) return json(400, { ok: false, error: "email" });
   if (!esGuia(body.guide)) return json(400, { ok: false, error: "guide" });
   const guide = body.guide;
 

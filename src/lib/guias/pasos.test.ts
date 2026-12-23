@@ -169,6 +169,12 @@ describe("rehypeGuiaPasos", () => {
     expect(ids).toEqual(["paso", "paso-1", "paso-1-1"]);
   });
 
+  it("el id del título de un paso tampoco choca con el id de otro paso", () => {
+    const { tree } = run(guia(h2("Instalar título"), p("a"), h2("Instalar"), p("b")));
+    const ids = all(tree, (e) => typeof e.properties.id === "string").map((e) => e.properties.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("marca los bloques copiables", () => {
     const tree = guia(
       h2("Uno"),

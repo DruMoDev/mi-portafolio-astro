@@ -46,7 +46,7 @@ export function indexJsonLd(guias: readonly GuiaIndice[], url: string): Record<s
         itemListElement: guias.map((g, i) => ({
           "@type": "ListItem",
           position: i + 1,
-          url: `${base}/guias/${g.id}`,
+          url: `${base}/guias/${g.id}/`,
           name: g.data.title,
         })),
       },

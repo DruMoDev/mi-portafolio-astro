@@ -10,7 +10,7 @@ interface Props {
 const { showVideos } = Astro.props;
 const first = services[0];
 const shapeVars = (s: (typeof services)[number]) =>
-  `--w:${s.shape.w}px;--h:${s.shape.h}px;--r:${s.shape.r}px;--ob:${s.shape.ob};--tilt:${s.shape.tilt};--ms:${s.shape.ms}`;
+  `--w:${String(s.shape.w)}px;--h:${String(s.shape.h)}px;--r:${String(s.shape.r)}px;--ob:${s.shape.ob};--tilt:${s.shape.tilt};--ms:${String(s.shape.ms)}`;
 ---
 
 <section class="services" id="servicios" aria-labelledby="services-t">
@@ -27,7 +27,7 @@ const shapeVars = (s: (typeof services)[number]) =>
       <div class="tabs" role="tablist" aria-label="Servicios">
         <span class="pill" aria-hidden="true"></span>
         {
-          services.map((s, i) => (
+          services.map((s, i): unknown => (
             <button
               type="button"
               role="tab"
@@ -54,7 +54,7 @@ const shapeVars = (s: (typeof services)[number]) =>
       type="button"
       class="arrow side prev"
       data-prev
-      aria-label={`Servicio anterior: ${services.at(-1)!.name}`}
+      aria-label={`Servicio anterior: ${services.at(-1)?.name ?? ""}`}
     >
       <Icon name="left" />
     </button>
@@ -69,7 +69,7 @@ const shapeVars = (s: (typeof services)[number]) =>
     <div class="stage" style={`--bg:${first.shape.bg}`}>
       <div class="copy">
         {
-          services.map((s, i) => (
+          services.map((s, i): unknown => (
             <div
               class="panel"
               role="tabpanel"
@@ -84,7 +84,7 @@ const shapeVars = (s: (typeof services)[number]) =>
               <div class="slot">
                 <h4>Es para ti si…</h4>
                 <ul>
-                  {s.fit.map((f) => (
+                  {s.fit.map((f): unknown => (
                     <li>{f}</li>
                   ))}
                 </ul>
@@ -143,6 +143,7 @@ const shapeVars = (s: (typeof services)[number]) =>
   let busy = false;
   let swapTimer = 0;
   let busyTimer = 0;
+  let morphTimer = 0;
 
   function placePill() {
     const t = tabs[cur];
@@ -192,8 +193,12 @@ const shapeVars = (s: (typeof services)[number]) =>
     obj.style.setProperty("--ob", s.shape.ob);
     obj.style.setProperty("--ms", String(s.shape.ms));
     stage.style.setProperty("--bg", s.shape.bg);
-    setTimeout(() => obj.classList.remove("morphing"), instant ? 0 : 420);
-    requestAnimationFrame(() => faces[i].classList.add("on"));
+    clearTimeout(morphTimer);
+    morphTimer = window.setTimeout(() => obj.classList.remove("morphing"), instant ? 0 : 420);
+    // Si entre tanto se ha pedido otro servicio, esta cara ya no toca.
+    requestAnimationFrame(() => {
+      if (cur === i) faces[i].classList.add("on");
+    });
 
     // El texto: sale hacia arriba y entra el nuevo desde abajo, por bloques.
     clearTimeout(swapTimer);
@@ -221,7 +226,13 @@ const shapeVars = (s: (typeof services)[number]) =>
     if (via) track("service_viewed", { service: s.id, via });
   }
 
-  tabs.forEach((t, k) => t.addEventListener("click", () => go(k, false, "tab")));
+  // Una pestaña es un destino explícito: interrumpe la transición en curso, como los enlaces.
+  tabs.forEach((t, k) =>
+    t.addEventListener("click", () => {
+      busy = false;
+      go(k, false, "tab");
+    })
+  );
   prevBtn.addEventListener("click", () => go(cur - 1, false, "arrow"));
   nextBtn.addEventListener("click", () => go(cur + 1, false, "arrow"));
 
@@ -391,11 +402,13 @@ const shapeVars = (s: (typeof services)[number]) =>
     z-index: 5;
     translate: 0 -50%;
   }
+  /* Medio fuera de la tarjeta, pero sin salirse de la pantalla: entre 981 y 1290 px el margen
+     lateral es menor que los 24 px y la flecha provocaba scroll horizontal. */
   .side.prev {
-    left: -24px;
+    left: max(-24px, calc((100% - 100vw) / 2 + 8px));
   }
   .side.next {
-    right: -24px;
+    right: max(-24px, calc((100% - 100vw) / 2 + 8px));
   }
   .arrow {
     width: 48px;
@@ -611,7 +624,8 @@ const shapeVars = (s: (typeof services)[number]) =>
   }
   .linkish {
     font-size: 15px;
-    color: var(--soft);
+    /* Un punto más oscuro que --soft: sobre el fondo teñido del panel, --soft no llega a AA. */
+    color: #66666b;
     text-underline-offset: 4px;
   }
   .linkish:hover {

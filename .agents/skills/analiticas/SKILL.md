@@ -117,7 +117,7 @@ Para los totales, la misma llamada sin `dimensions`. Los datos llegan con 2 o 3 
 ## 3. Guías y leads
 
 - Visitas por guía: filas `guia` de la SQL de eventos.
-- Leads (cuando exista la D1 `dru-web-leads` de las guías): solo **recuentos**, nunca emails. Por ejemplo `npx wrangler d1 execute dru-web-leads --remote --json --command "SELECT count(*) AS n FROM leads"`. Mira el esquema real antes (`.schema`). Si la base no existe o falla, `leads_total` se queda sin poner.
+- Leads (D1 `dru-web-leads` de las guías): solo **recuentos**, nunca emails. Por ejemplo `npx wrangler d1 execute dru-web-leads --remote --json --command "SELECT count(*) AS n FROM leads"`. Mira el esquema real antes (`.schema`). Si la base no existe o falla, `leads_total` se queda sin poner.
 
 ## 4. Montar `datos.json`
 

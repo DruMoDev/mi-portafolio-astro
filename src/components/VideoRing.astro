@@ -3,7 +3,8 @@ import Icon from "./Icon.astro";
 import { formatCount, formatViews, getSocial, networkNames, publicSocial } from "../lib/social";
 
 // Lo guardado en el build (`npm run social:sync`). Al cargar, /api/social lo refresca.
-const social = publicSocial(getSocial())!;
+const social = publicSocial(getSocial());
+if (!social) throw new Error("VideoRing solo se pinta con vídeos suficientes (hasVideoSection).");
 
 // Degradados de reserva para vídeos sin miniatura.
 const G = [
@@ -42,7 +43,7 @@ const ringSets = [
       ringSets.length > 1 && (
         <div class="seg" role="group" aria-label="Qué vídeos ver">
           <span class="seg-pill" aria-hidden="true" />
-          {ringSets.map((s, i) => (
+          {ringSets.map((s, i): unknown => (
             <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-set={s.key}>
               <Icon name={s.icon} size={18} />
               {s.label}
@@ -55,16 +56,16 @@ const ringSets = [
 
   <div class="ring-wrap" role="region" aria-label="Vídeos destacados. Arrastra para girar.">
     {
-      ringSets.map((set, si) => (
+      ringSets.map((set, si): unknown => (
         <div class="ring" data-ring={set.key} hidden={si !== 0}>
-          {set.videos.map((v, k) => (
+          {set.videos.map((v, k): unknown => (
             <a
               class="card"
               href={v.url}
               target="_blank"
               rel="noopener"
               draggable="false"
-              style={`--a:${(k * 360) / set.videos.length}deg;--g:${G[k % G.length]}`}
+              style={`--a:${String((k * 360) / set.videos.length)}deg;--g:${G[k % G.length] ?? ""}`}
               aria-label={`${v.title}, en ${networkNames[v.network]}, ${formatViews(v.views)} visualizaciones (se abre en otra pestaña)`}
             >
               <img
@@ -114,6 +115,13 @@ const ringSets = [
   const wrap = section?.querySelector<HTMLElement>(".ring-wrap");
   if (section && wrap) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let kbFocus = false;
+    wrap.addEventListener("focusin", (e) => {
+      kbFocus = e.target instanceof Element && e.target.matches(":focus-visible");
+    });
+    wrap.addEventListener("focusout", () => {
+      kbFocus = false;
+    });
     const rings = [...wrap.querySelectorAll<HTMLElement>(".ring")];
     // Grados por milisegundo del giro automático: una vuelta cada 30 s, sin pararse nunca.
     const AUTO = 360 / 30_000;
@@ -144,7 +152,9 @@ const ringSets = [
       if (!dragging) {
         ry += vel;
         vel *= 0.94;
-        if (!reduce.matches) ry -= AUTO * dt;
+        // Con el foco de teclado en una tarjeta el anillo espera: si no, la tarjeta enfocada
+        // acababa detrás, invisible.
+        if (!reduce.matches && !kbFocus) ry -= AUTO * dt;
       }
       ring.style.setProperty("--ry", `${ry}deg`);
       const list = cards();

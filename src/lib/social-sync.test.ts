@@ -56,10 +56,25 @@ const payload: AnalyticsPayload = {
 };
 
 describe("fromAnalytics", () => {
-  const data = fromAnalytics(payload, 2400);
+  const previos = { instagram: 1, tiktok: 2, youtube: 3, facebook: 2400 };
+  const data = fromAnalytics(payload, previos);
 
   it("suma los seguidores por red y conserva Facebook a mano", () => {
     expect(data.followers).toEqual({ instagram: 2514, tiktok: 249, youtube: 295, facebook: 2400 });
+  });
+
+  it("si una red no viene o trae un valor que no es un número positivo, se queda el anterior", () => {
+    const profiles = [
+      { network: "instagram", stats: [{ label: "Seguidores", value: Number.NaN }] },
+      { network: "tiktok", stats: [{ label: "Seguidores", value: 0 }] },
+    ];
+    expect(fromAnalytics({ profiles, videos: [] }, previos).followers).toEqual(previos);
+  });
+
+  it("no revienta con vídeos mal formados: los salta", () => {
+    const videos = [null, { key: "x", title: 5, state: "published" }] as unknown;
+    const raro = { profiles: [], videos } as AnalyticsPayload;
+    expect(fromAnalytics(raro, previos).videos).toEqual([]);
   });
 
   it("las visualizaciones totales incluyen todas las redes y los vídeos largos", () => {
@@ -83,8 +98,8 @@ describe("fromAnalytics", () => {
   });
 
   it("no usa miniaturas firmadas que caducan", () => {
-    expect(data.videos[1].thumbnail).toBeUndefined();
-    expect(data.videos[1].views).toBe(0);
+    expect(data.videos[1]?.thumbnail).toBeUndefined();
+    expect(data.videos[1]?.views).toBe(0);
   });
 });
 
@@ -106,21 +121,25 @@ describe("limpieza", () => {
 describe("fetchAnalytics", () => {
   it("manda el token y desenvuelve `data`", async () => {
     let auth = "";
-    const fake = (async (_url: string, init?: RequestInit) => {
+    let signal: AbortSignal | null | undefined;
+    const fake = ((_url: string, init?: RequestInit) => {
       auth = new Headers(init?.headers).get("authorization") ?? "";
-      return new Response(JSON.stringify({ data: { profiles: [], videos: [] } }));
+      signal = init?.signal;
+      return Promise.resolve(new Response(JSON.stringify({ data: { profiles: [], videos: [] } })));
     }) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev/", "tok", fake)).resolves.toEqual({
       profiles: [],
       videos: [],
     });
     expect(auth).toBe("Bearer tok");
+    // Con tope de tiempo: un Publisher colgado no deja la respuesta esperando.
+    expect(signal).toBeInstanceOf(AbortSignal);
   });
 
   it("falla si el Publisher no responde 200 o el cuerpo no es analítica", async () => {
-    const status = (async () => new Response("no", { status: 403 })) as typeof fetch;
+    const status = (() => Promise.resolve(new Response("no", { status: 403 }))) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev", "t", status)).rejects.toThrow("403");
-    const empty = (async () => new Response("{}")) as typeof fetch;
+    const empty = (() => Promise.resolve(new Response("{}"))) as typeof fetch;
     await expect(fetchAnalytics("https://x.dev", "t", empty)).rejects.toThrow();
   });
 });

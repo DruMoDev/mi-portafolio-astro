@@ -43,6 +43,12 @@ export interface AnalyticsPayload {
   }[];
 }
 
+// Tope de espera al Publisher: si se cuelga, la web sigue con lo último que tenía.
+const TIMEOUT_MS = 8000;
+
+/** Con menos vídeos no hay sección de vídeos, ni `social:sync` sobrescribe lo guardado. */
+export const MIN_VIDEOS = 5;
+
 const NETWORKS: Network[] = ["tiktok", "instagram", "youtube"];
 const FOLLOWER_LABELS = /^(seguidores|suscriptores|followers|subscribers)$/i;
 // Solo miniaturas de YouTube: las de TikTok e Instagram son URLs firmadas que caducan.
@@ -75,25 +81,28 @@ export function cleanUrl(url: string): string {
 }
 
 /**
- * Datos públicos a partir de la analítica. `facebookFollowers` va aparte porque Facebook
- * aún no está en la analítica; se conserva el último valor puesto a mano.
+ * Datos públicos a partir de la analítica. Los seguidores parten de `previous` (los últimos
+ * guardados): Facebook aún no está en la analítica y conserva el valor puesto a mano, y una red
+ * que no viene o trae un valor que no es un número positivo no se pisa con un cero.
  */
-export function fromAnalytics(payload: AnalyticsPayload, facebookFollowers: number): SocialData {
-  const followers: Record<Network, number> = {
-    tiktok: 0,
-    instagram: 0,
-    youtube: 0,
-    facebook: facebookFollowers,
-  };
+export function fromAnalytics(
+  payload: AnalyticsPayload,
+  previous: Record<Network, number>
+): SocialData {
+  const followers = { ...previous };
   for (const p of payload.profiles ?? []) {
     if (!NETWORKS.includes(p.network as Network)) continue;
-    const stat = p.stats?.find((s) => FOLLOWER_LABELS.test(s.label ?? ""));
-    if (typeof stat?.value === "number") followers[p.network as Network] = stat.value;
+    const value = p.stats?.find((s) => FOLLOWER_LABELS.test(s.label ?? ""))?.value;
+    if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+      followers[p.network as Network] = value;
+    }
   }
 
   let totalViews = 0;
   const videos: Video[] = [];
   for (const v of payload.videos ?? []) {
+    // La respuesta es de otro servicio: una entrada mal formada se salta, no tira la sección.
+    if (typeof v !== "object" || (v as unknown) === null) continue;
     const nets = Object.entries(v.networks ?? {}).filter(([n]) =>
       NETWORKS.includes(n as Network)
     ) as [Network, AnalyticsNetwork][];
@@ -102,17 +111,18 @@ export function fromAnalytics(payload: AnalyticsPayload, facebookFollowers: numb
 
     // El anillo es de vídeos verticales publicados: fuera los largos de YouTube.
     if (v.state !== "published" || v.editorial?.kind === "long") continue;
-    const title = cleanTitle(v.title ?? "");
+    const title = typeof v.title === "string" ? cleanTitle(v.title) : "";
     const best = nets
       .filter(([, n]) => typeof n.url === "string" && n.url.startsWith("https://"))
       .sort((a, b) => views(b[1]) - views(a[1]))[0];
-    if (!title || !best || !v.key) continue;
+    const bestUrl = best?.[1].url;
+    if (!title || !best || !bestUrl || !v.key) continue;
     const date = (v.published ?? "").slice(0, 10);
     videos.push({
       id: v.key,
       network: best[0],
       title,
-      url: cleanUrl(best[1].url!),
+      url: cleanUrl(bestUrl),
       ...(v.thumbnail && STABLE_THUMB.test(v.thumbnail) ? { thumbnail: v.thumbnail } : {}),
       views: sum,
       ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? { publishedAt: date } : {}),
@@ -135,8 +145,9 @@ export async function fetchAnalytics(
 ): Promise<AnalyticsPayload> {
   const res = await fetcher(`${baseUrl.replace(/\/+$/, "")}/api/analytics`, {
     headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`El Publisher respondió ${res.status}`);
+  if (!res.ok) throw new Error(`El Publisher respondió ${String(res.status)}`);
   const body = (await res.json()) as { data?: AnalyticsPayload } & AnalyticsPayload;
   const data = body.data ?? body;
   if (!Array.isArray(data.videos) || !Array.isArray(data.profiles)) {

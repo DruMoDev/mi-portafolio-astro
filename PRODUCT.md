@@ -48,7 +48,7 @@ Dru programa con IA desde hace cuatro años, construye para negocios, enseña a 
 
 - Métricas reales de redes en `src/data/social.json` (sincronizadas desde tiktok-editor).
 - Fotos de Dru: `src/assets/images/yo.jpg`, `avatar.jpg`.
-- Contenido de las guías: 13 páginas del hub de Notion, catálogo en `studio/content/notion-hub.md` de tiktok-editor.
+- Contenido de las guías: Markdown en `src/content/guias/` (migradas del hub de Notion).
 - No hay testimonios ni casos de clientes publicados: no inventarlos.
 
 ## Product Principles

@@ -12,8 +12,14 @@ import { whoOptions } from "../data/services";
   </div>
   <div class="tiles" role="group" aria-labelledby="who-t">
     {
-      whoOptions.map((o, i) => (
-        <button type="button" class="tile" aria-pressed="false" data-who={o.id} style={`--i:${i}`}>
+      whoOptions.map((o, i): unknown => (
+        <button
+          type="button"
+          class="tile"
+          aria-pressed="false"
+          data-who={o.id}
+          style={`--i:${String(i)}`}
+        >
           <span class="check" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M5 12.5l4.5 4.5L19 7.5" />

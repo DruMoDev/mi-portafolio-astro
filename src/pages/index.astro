@@ -26,9 +26,9 @@ const rest = "Construyo para negocios, enseño a usarla y lo cuento en vídeo.".
     <section class="intro">
       <h1>
         {
-          lead.map((w, i) => (
+          lead.map((w, i): unknown => (
             <>
-              <span class="w" style={`--i:${i}`}>
+              <span class="w" style={`--i:${String(i)}`}>
                 {w}
               </span>{" "}
             </>
@@ -36,9 +36,9 @@ const rest = "Construyo para negocios, enseño a usarla y lo cuento en vídeo.".
         }
         <span class="soft">
           {
-            rest.map((w, i) => (
+            rest.map((w, i): unknown => (
               <>
-                <span class="w" style={`--i:${lead.length + i}`}>
+                <span class="w" style={`--i:${String(lead.length + i)}`}>
                   {w}
                 </span>{" "}
               </>
