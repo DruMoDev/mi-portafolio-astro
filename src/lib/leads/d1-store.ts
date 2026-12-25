@@ -1,7 +1,8 @@
-// LeadStore sobre la D1 propia de la web (`dru-web-leads`, binding LEADS). Esquema en
-// migrations/0001_leads.sql.
+// Almacenes sobre la D1 propia de la web (`dru-web-leads`, binding LEADS). Esquema en
+// migrations/.
 import type { D1Database } from "@cloudflare/workers-types";
 import type { LeadStore } from "./handler";
+import type { ListaEsperaStore } from "./lista-espera";
 
 // Suma una visita a (lead, guía) solo si el lead existe: sin fila en `leads` no inserta nada.
 const VISITA_SQL = `INSERT INTO visitas (lead_id, guide, first_at, last_at, count)
@@ -42,6 +43,29 @@ export function createD1LeadStore(db: D1Database): LeadStore {
         .bind(id, guide, now)
         .run();
       return r.meta.changes > 0;
+    },
+  };
+}
+
+export function createD1ListaEsperaStore(db: D1Database): ListaEsperaStore {
+  return {
+    async apuntar(a) {
+      await db
+        .prepare(
+          `INSERT INTO lista_espera (email, created_at, consent_version, consent_text,
+             utm_source, utm_medium, utm_campaign)
+           VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING`
+        )
+        .bind(
+          a.email,
+          a.now,
+          a.consentVersion,
+          a.consentText,
+          a.utmSource,
+          a.utmMedium,
+          a.utmCampaign
+        )
+        .run();
     },
   };
 }

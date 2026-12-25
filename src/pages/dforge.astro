@@ -1,0 +1,370 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import EmailForm from "../components/EmailForm.astro";
+import { siteConfig } from "../data/site";
+import { dforge } from "../data/dforge";
+import { LISTA_ESPERA_CONSENT_TEXT } from "../lib/leads/consent";
+import { hasVideoSection } from "../lib/social";
+
+const url = new URL(Astro.url.pathname, siteConfig.url).href;
+const description =
+  "DForge monta tus cortos, largos y clips con tu propio agente de IA, en Mac y Linux. Apúntate a la lista de espera y te aviso cuando esté disponible.";
+const jsonLd = [
+  {
+    "@type": "SoftwareApplication",
+    name: "DForge",
+    url,
+    description,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "macOS, Linux",
+    inLanguage: "es",
+    creator: { "@id": `${siteConfig.url}/#person` },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: `${siteConfig.url}/` },
+      { "@type": "ListItem", position: 2, name: "DForge", item: url },
+    ],
+  },
+];
+// Ancho de cada trozo del montaje (flex) y cuánto se aparta antes de juntarse.
+const trozos = [
+  { ancho: 5, desde: "-20px" },
+  { ancho: 3, desde: "-12px" },
+  { ancho: 7, desde: "-4px" },
+  { ancho: 4, desde: "4px" },
+  { ancho: 6, desde: "12px" },
+  { ancho: 2, desde: "20px" },
+];
+---
+
+<BaseLayout
+  title="DForge, el editor de vídeo que maneja tu agente de IA · Dru Morera"
+  description={description}
+  jsonLd={jsonLd}
+  temaAuto
+  video={dforge.video}
+>
+  <Header showVideos={hasVideoSection()} base="/" />
+  <main class="wrap">
+    <section class="cabecera" id="lista" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">DForge edita tus vídeos con tu agente de IA</h1>
+        <p class="intro">
+          Es el editor de vídeo automatizado que uso para mis propios vídeos. Tú grabas, y tu agente
+          de IA hace el montaje. Apúntate y te aviso cuando puedas usarlo.
+        </p>
+        <form method="post" action="/api/lista-espera" novalidate data-lista-espera>
+          <EmailForm id="lista" boton="Avísame" legal={LISTA_ESPERA_CONSENT_TEXT} />
+        </form>
+        <noscript>
+          <p class="sin-js">
+            Para apuntarte hace falta JavaScript. Si no, escríbeme a
+            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.
+          </p>
+        </noscript>
+        <p class="apuntado" data-apuntado tabindex="-1" role="status" hidden>
+          Listo, estás en la lista. Te escribiré cuando DForge esté disponible.
+        </p>
+      </div>
+      {
+        dforge.video ? (
+          <video
+            src={dforge.video}
+            controls
+            playsinline
+            preload="metadata"
+            aria-label="DForge: antes y después de un vídeo"
+          />
+        ) : (
+          <figure class="hueco">
+            <div class="montaje" aria-hidden="true">
+              <span>Antes</span>
+              <div class="pista entera" />
+              <span>Después</span>
+              <div class="pista">
+                {trozos.map((t): unknown => (
+                  <i style={`flex: ${String(t.ancho)}; --desde: ${t.desde}`}>
+                    <b />
+                  </i>
+                ))}
+              </div>
+            </div>
+            <figcaption>Aquí irá el vídeo del antes y el después.</figcaption>
+          </figure>
+        )
+      }
+    </section>
+
+    <section class="incluye" aria-labelledby="incluye">
+      <h2 class="sec" id="incluye">Qué incluye la primera versión</h2>
+      <ul>
+        {
+          dforge.incluye.map((fila): unknown => (
+            <li>
+              <b>{fila.nombre}</b>
+              <span>{fila.texto}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="despues">
+      <section aria-labelledby="pronto">
+        <h2 id="pronto">{dforge.pronto.titulo}</h2>
+        <p>{dforge.pronto.texto}</p>
+      </section>
+      <section class="sesion" aria-labelledby="sesion">
+        <h2 id="sesion">{dforge.sesion.titulo}</h2>
+        <p>{dforge.sesion.texto}</p>
+      </section>
+    </div>
+
+    <p class="cierre"><a class="cta" href="#lista">Apuntarme a la lista</a></p>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { captureUtm, emailError } from "../lib/guias/muro";
+  import { apuntarse } from "../lib/leads/apuntarse";
+
+  function sesion(): Storage | null {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  const form = document.querySelector<HTMLFormElement>("[data-lista-espera]");
+  const input = form?.querySelector<HTMLInputElement>("input[name=email]");
+  const trampa = form?.querySelector<HTMLInputElement>("input[name=website]");
+  const boton = form?.querySelector("button");
+  const campo = form?.querySelector<HTMLElement>("[data-campo]");
+  const err = form?.querySelector<HTMLElement>("[data-err]");
+  const apuntado = document.querySelector<HTMLElement>("[data-apuntado]");
+
+  captureUtm(location.search, sesion());
+
+  input?.addEventListener("input", () => {
+    if (err) err.textContent = "";
+    input.removeAttribute("aria-invalid");
+  });
+
+  function fallo(aviso: string) {
+    if (!err || !campo) return;
+    err.textContent = aviso;
+    campo.classList.remove("shake");
+    void campo.offsetWidth;
+    campo.classList.add("shake");
+  }
+
+  function esperando(si: boolean) {
+    if (!boton) return;
+    boton.disabled = si;
+    boton.setAttribute("aria-busy", String(si));
+  }
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!input || !err || !apuntado || boton?.disabled) return;
+    const valor = input.value.trim();
+    const aviso = emailError(valor);
+    if (aviso) {
+      fallo(aviso);
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      return;
+    }
+    err.textContent = "";
+    esperando(true);
+    void apuntarse(valor, fetch, sesion(), { website: trampa?.value ?? "" }).then((ok) => {
+      if (!ok) {
+        esperando(false);
+        fallo("No he podido apuntarte. Prueba otra vez en un momento.");
+        return;
+      }
+      form.hidden = true;
+      apuntado.hidden = false;
+      apuntado.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  main {
+    padding-bottom: 12vh;
+  }
+  .cabecera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+    padding: 6vh 0 10vh;
+  }
+  h1 {
+    font-size: clamp(40px, 5vw, 68px);
+    font-weight: 550;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .intro {
+    margin-top: 18px;
+    max-width: 46ch;
+    font-size: clamp(18px, 1.6vw, 20px);
+    line-height: 1.5;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  form,
+  .sin-js {
+    max-width: 460px;
+  }
+  .sin-js {
+    margin-top: 12px;
+  }
+  .sin-js a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .apuntado {
+    margin-top: 18px;
+    font-weight: 600;
+    color: var(--ok);
+  }
+  video {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+  }
+  .hueco {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: clamp(20px, 4vw, 44px);
+    border-radius: 28px;
+    background: var(--tint);
+  }
+  .montaje {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--soft);
+  }
+  .pista {
+    display: flex;
+    gap: 4px;
+    height: clamp(30px, 4vw, 52px);
+  }
+  .entera {
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--soft) 35%, transparent);
+    margin-bottom: 6px;
+  }
+  .pista i {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 7px;
+    border-radius: 8px;
+    background: var(--accent);
+    animation: juntar 0.9s var(--out) both;
+  }
+  .pista b {
+    width: 60%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg);
+  }
+  @keyframes juntar {
+    from {
+      transform: translateX(var(--desde));
+    }
+  }
+  figcaption {
+    font-size: 15px;
+    color: var(--soft);
+  }
+
+  .incluye ul {
+    margin-top: 28px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .incluye li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px 28px;
+    align-items: baseline;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .incluye b {
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .incluye span {
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+
+  .despues {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 10vh;
+  }
+  .despues section {
+    padding: clamp(26px, 4vw, 48px) 0;
+  }
+  .despues .sesion {
+    padding-inline: clamp(22px, 4vw, 48px);
+    border-radius: 28px;
+    background: var(--tint);
+  }
+  .despues h2 {
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 550;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .despues p {
+    margin-top: 14px;
+    max-width: 48ch;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+  .cierre {
+    margin-top: 8vh;
+    text-align: center;
+  }
+
+  @media (min-width: 761px) {
+    .incluye li {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+    .despues {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 901px) {
+    .cabecera {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 56px;
+    }
+  }
+</style>

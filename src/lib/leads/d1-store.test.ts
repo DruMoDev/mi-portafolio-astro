@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import type { D1Database } from "@cloudflare/workers-types";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createD1LeadStore } from "./d1-store";
+import { createD1LeadStore, createD1ListaEsperaStore } from "./d1-store";
 
 /** Lo justo de la API de D1 que usa el almacén (prepare, bind, run y batch) sobre node:sqlite. */
 function d1Falsa(db: DatabaseSync): D1Database {
@@ -87,5 +87,60 @@ describe("createD1LeadStore", () => {
     expect(filas("SELECT lead_id, last_at, count FROM visitas")).toEqual([
       { lead_id: id, last_at: 5000, count: 2 },
     ]);
+  });
+});
+
+describe("createD1ListaEsperaStore", () => {
+  let db: DatabaseSync;
+  let store: ReturnType<typeof createD1ListaEsperaStore>;
+  const filas = (sql: string) => db.prepare(sql).all();
+  const alta = {
+    email: "ana@gmail.com",
+    consentVersion: "v1",
+    consentText: "Texto aceptado",
+    utmSource: "tiktok",
+    utmMedium: null,
+    utmCampaign: "video-1",
+    now: 1000,
+  };
+  const filaDeAlta = {
+    email: "ana@gmail.com",
+    created_at: 1000,
+    consent_version: "v1",
+    consent_text: "Texto aceptado",
+    utm_source: "tiktok",
+    utm_medium: null,
+    utm_campaign: "video-1",
+  };
+
+  beforeEach(() => {
+    db = new DatabaseSync(":memory:");
+    for (const fichero of ["0001_leads.sql", "0002_lista_espera.sql"]) {
+      db.exec(readFileSync(new URL(`../../../migrations/${fichero}`, import.meta.url), "utf8"));
+    }
+    store = createD1ListaEsperaStore(d1Falsa(db));
+  });
+
+  it("el alta guarda la fila entera", async () => {
+    await store.apuntar(alta);
+    expect(filas("SELECT * FROM lista_espera")).toEqual([filaDeAlta]);
+  });
+
+  it("el mismo email no duplica y conserva la primera alta", async () => {
+    await store.apuntar(alta);
+    await store.apuntar({
+      ...alta,
+      consentVersion: "v2",
+      consentText: "Otro texto",
+      utmSource: "youtube",
+      utmCampaign: null,
+      now: 2000,
+    });
+    expect(filas("SELECT * FROM lista_espera")).toEqual([filaDeAlta]);
+  });
+
+  it("apuntarse no crea nada en leads", async () => {
+    await store.apuntar(alta);
+    expect(filas("SELECT count(*) AS n FROM leads")).toEqual([{ n: 0 }]);
   });
 });

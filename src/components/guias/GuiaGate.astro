@@ -4,6 +4,7 @@
 // `html.lead-ok`, que el script del <head> pone antes de pintar si ya hay id guardado.
 // El script mueve la tarjeta y la nota de desbloqueo dentro de `.guia-cerrada`, manda el email a
 // /api/lead y, si ya hay id, registra la visita en /api/lead/visita.
+import EmailForm from "../EmailForm.astro";
 import Icon from "../Icon.astro";
 import { CONSENT_TEXT } from "../../lib/leads/consent";
 
@@ -14,29 +15,7 @@ const guia = Astro.params.slug ?? "";
   <form class="gate-card" novalidate>
     <h2>Sigue leyendo gratis</h2>
     <p>Solo te pido el email. La guía sigue justo aquí debajo y no te lo vuelvo a pedir.</p>
-    <div class="gate-form" data-campo>
-      <input
-        type="email"
-        name="email"
-        inputmode="email"
-        autocomplete="email"
-        placeholder="tu@email.com"
-        aria-label="Tu email"
-        aria-describedby="gate-err"
-        required
-      />
-      <button type="submit">Seguir leyendo</button>
-    </div>
-    <!-- Campo trampa: las personas no lo ven ni lo rellenan. -->
-    <div class="trampa" aria-hidden="true">
-      <label for="gate-web">Web</label>
-      <input id="gate-web" name="website" tabindex="-1" autocomplete="new-password" />
-    </div>
-    <div class="gate-err" id="gate-err" role="alert"></div>
-    <p class="gate-legal">
-      {CONSENT_TEXT}
-      <a href="/privacidad/">Privacidad</a>
-    </p>
+    <EmailForm id="gate" boton="Seguir leyendo" legal={CONSENT_TEXT} />
   </form>
 </div>
 <div class="unlocked-note" data-nota tabindex="-1" hidden>
@@ -228,90 +207,6 @@ const guia = Astro.params.slug ?? "";
     line-height: 1.5;
     color: var(--soft);
   }
-  .gate-form {
-    margin-top: 18px;
-    display: flex;
-    gap: 8px;
-    padding: 5px;
-    border-radius: 999px;
-    background: var(--tint);
-    box-shadow: inset 0 0 0 1px transparent;
-    transition: box-shadow 0.2s;
-  }
-  .gate-form:focus-within {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
-    background: #fff;
-  }
-  .gate-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 14px;
-    font-size: 16px;
-    background: transparent;
-    border: 0;
-    outline: none;
-    caret-color: var(--accent);
-  }
-  .gate-form input::placeholder {
-    color: #6e6e73;
-  }
-  .gate-form button {
-    padding: 11px 18px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-    font-weight: 600;
-    font-size: 15px;
-    white-space: nowrap;
-    transition: background 0.2s;
-  }
-  .gate-form button:hover {
-    background: var(--accent);
-  }
-  .trampa {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .gate-form button:disabled {
-    cursor: progress;
-    opacity: 0.7;
-  }
-  .gate-err {
-    min-height: 20px;
-    margin-top: 8px;
-    font-size: 14px;
-    color: #b42318;
-  }
-  .gate-card .gate-legal {
-    font-size: 12.5px;
-    line-height: 1.45;
-    margin-top: 4px;
-  }
-  .gate-legal a {
-    color: var(--soft);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .gate-legal a:hover {
-    color: var(--ink);
-  }
-  .shake {
-    animation: shake 0.4s;
-  }
-  @keyframes shake {
-    20%,
-    60% {
-      transform: translateX(-6px);
-    }
-    40%,
-    80% {
-      transform: translateX(6px);
-    }
-  }
-
   .unlocked-note {
     display: none;
     margin: 0 0 22px;

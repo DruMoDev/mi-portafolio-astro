@@ -25,3 +25,9 @@ Workers Builds de Cloudflare, conectado a este repo en el Worker `dru-portfolio`
 - Las guías son Markdown en `src/content/guias/` y se publican en `/guias/<slug>` (enlace corto `/g/<slug>`).
 - Los emails del muro van a la D1 propia `dru-web-leads` (binding `LEADS`, jurisdicción UE), con el historial de guías vistas por persona. Esquema en `migrations/`; una migración nueva se aplica con `npx wrangler d1 migrations apply dru-web-leads --remote`.
 - Ver los leads: `npm run leads` (añade `-- --json` para exportar).
+
+## DForge y su lista de espera
+
+- La página es `/dforge` (enlace corto `/d`). Para poner el vídeo del antes y el después, súbelo a un sitio que admita peticiones por rangos (por ejemplo, un bucket R2 con dominio público) y escribe su URL https en `video`, en `src/data/dforge.ts`; no hay que tocar nada más. No lo dejes en `public/`: ahí no se reproduce en iPhone.
+- Las altas van a la tabla `lista_espera` de `dru-web-leads` (`migrations/0002_lista_espera.sql`).
+- Ver cuántos hay y de dónde vienen: `npm run lista-espera`.

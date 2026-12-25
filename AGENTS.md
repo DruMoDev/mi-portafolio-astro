@@ -25,18 +25,19 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 - métricas de redes: `npm run social:sync`
 - desplegar: automático con Workers Builds en cada push a `main` (ver README); a mano solo en una emergencia, `npm run build && npx wrangler deploy`
 - leads: `npm run leads`
+- lista de espera de DForge: `npm run lista-espera`
 
 ## Mapa del código
 
-- `src/pages/`: rutas (portada, `/guias` y `/guias/<slug>` con su `og.png`, `/links`, `/privacidad`, 404, `llms.txt`, `api/` con contacto, leads, redes y país, `relay/` hacia PostHog).
+- `src/pages/`: rutas (portada, `/guias` y `/guias/<slug>` con su `og.png`, `/dforge`, `/links`, `/privacidad`, 404, `llms.txt`, `api/` con contacto, leads, lista de espera, redes y país, `relay/` hacia PostHog).
 - `src/content/guias/`: las guías en Markdown; su esquema, en `src/content.config.ts`.
-- `src/components/`: componentes de Astro de la web (escenario de servicios, anillo de vídeos, modal de contacto...); los de las guías, en `guias/`.
+- `src/components/`: componentes de Astro de la web (escenario de servicios, anillo de vídeos, modal de contacto...); el campo de email (`EmailForm`); los de las guías, en `guias/`.
 - `src/layouts/`: la plantilla base de todas las páginas.
-- `src/lib/`: lógica pura y testeada (validación y envío de contacto, límite por IP, relay, redes, configuración, analítica); `guias/` (pasos, muro, índice, datos estructurados) y `leads/` (alta y visitas sobre la D1).
-- `src/data/`: datos editables (`site.ts`, `services.ts`, `social.json`).
+- `src/lib/`: lógica pura y testeada (validación y envío de contacto, límite por IP, relay, redes, configuración, analítica); `guias/` (pasos, muro, índice, datos estructurados) y `leads/` (altas del muro y de la lista de espera y visitas, sobre la D1).
+- `src/data/`: datos editables (`site.ts`, `services.ts`, `dforge.ts` con el vídeo de `/dforge`, `social.json`).
 - `src/styles/`, `src/assets/`: estilos globales e imágenes.
 - `public/`: estáticos servidos tal cual (`_redirects`, `robots.txt`, iconos); `llms.txt` lo genera `src/pages/llms.txt.ts`.
-- `migrations/`: esquema de la D1 de leads (zona protegida).
+- `migrations/`: esquema de la D1 de leads y lista de espera (zona protegida).
 - `scripts/`: preparación del entorno y sincronización de métricas.
 - `.agents/skills/`: skills del proyecto (`analiticas`).
 - `docs/superpowers/`: diseños (`specs/`), planes (`plans/`) y prototipos HTML aprobados (`prototypes/`).

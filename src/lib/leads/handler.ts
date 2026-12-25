@@ -3,6 +3,7 @@
 import { isEmail } from "../contact-validation";
 import type { RateLimiter } from "../rate-limit";
 import { CONSENT_TEXT, CONSENT_VERSION } from "./consent";
+import { json, leerCuerpo, utmValor } from "./peticion";
 
 export interface LeadStore {
   upsertLead(l: {
@@ -33,37 +34,11 @@ export interface VisitDeps {
   now: () => number;
 }
 
-const LIMITS = { guide: 120, id: 64, utm: 200 };
-// Caracteres de control: fuera de la base, que luego se pinta en la terminal con `npm run leads`.
-const CONTROL = /\p{Cc}/u;
+const LIMITS = { guide: 120, id: 64 };
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-const json = (status: number, data: unknown) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8" },
-  });
-
-async function leerCuerpo(request: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const body: unknown = await request.json();
-    return body && typeof body === "object" ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
 
 const esGuia = (v: unknown): v is string =>
   typeof v === "string" && v.length <= LIMITS.guide && SLUG_RE.test(v);
-
-/** Un valor de UTM limpio, o null si falta, está vacío, es larguísimo o trae caracteres de control. */
-function utmValor(raw: unknown, key: string): string | null {
-  if (!raw || typeof raw !== "object") return null;
-  const v = (raw as Record<string, unknown>)[key];
-  if (typeof v !== "string") return null;
-  const t = v.trim();
-  return t && t.length <= LIMITS.utm && !CONTROL.test(t) ? t : null;
-}
 
 export async function handleLead(request: Request, deps: LeadDeps): Promise<Response> {
   const body = await leerCuerpo(request);
