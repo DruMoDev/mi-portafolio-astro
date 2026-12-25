@@ -28,6 +28,6 @@ Workers Builds de Cloudflare, conectado a este repo en el Worker `dru-portfolio`
 
 ## DForge y su lista de espera
 
-- La página es `/dforge` (enlace corto `/d`). Para poner el vídeo del antes y el después, deja el fichero en `public/` y escribe su ruta en `video`, en `src/data/dforge.ts`; no hay que tocar nada más.
+- La página es `/dforge` (enlace corto `/d`). Para poner el vídeo del antes y el después, súbelo a un sitio que admita peticiones por rangos (por ejemplo, un bucket R2 con dominio público) y escribe su URL https en `video`, en `src/data/dforge.ts`; no hay que tocar nada más. No lo dejes en `public/`: ahí no se reproduce en iPhone.
 - Las altas van a la tabla `lista_espera` de `dru-web-leads` (`migrations/0002_lista_espera.sql`).
 - Ver cuántos hay y de dónde vienen: `npm run lista-espera`.

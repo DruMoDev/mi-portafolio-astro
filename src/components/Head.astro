@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from "../data/site";
 import { services } from "../data/services";
+import { mediaSrc } from "../lib/csp";
 // La misma fuente que carga global.css: precargada, el texto no salta al llegar (CLS en móvil).
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 
@@ -18,6 +19,8 @@ interface Props {
   /** Nodos extra que se añaden al `@graph` (que siempre tiene `#person` y `#service`). */
   jsonLd?: Record<string, unknown>[] | undefined;
   temaAuto?: boolean | undefined;
+  /** URL del vídeo de la página, para permitir su origen en la CSP. */
+  video?: string | undefined;
 }
 
 // La descripción del servicio es siempre la misma; la de cada página va en su meta description.
@@ -34,6 +37,7 @@ const {
   imageAlt = "Dru Morera: automatizaciones, webs e IA para tu negocio",
   jsonLd = [],
   temaAuto = false,
+  video,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteConfig.url).href;
@@ -43,6 +47,13 @@ const sameAs = [
   siteConfig.extraLinks.github,
   siteConfig.extraLinks.linkedin,
 ].filter(Boolean);
+
+const csp = [
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'",
+  mediaSrc(video),
+]
+  .filter(Boolean)
+  .join("; ");
 
 const schema = {
   "@context": "https://schema.org",
@@ -122,10 +133,7 @@ const schema = {
   )
 }
 
-<meta
-  http-equiv="Content-Security-Policy"
-  content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'"
-/>
+<meta http-equiv="Content-Security-Policy" content={csp} />
 
 <script
   is:inline

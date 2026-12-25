@@ -14,9 +14,11 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** La página sigue el tema claro u oscuro del sistema. */
   temaAuto?: boolean;
+  /** URL del vídeo de la página, para permitir su origen en la CSP. */
+  video?: string;
 }
 
-const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd, temaAuto } =
+const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd, temaAuto, video } =
   Astro.props;
 ---
 
@@ -34,6 +36,7 @@ const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd,
       imageAlt={imageAlt}
       jsonLd={jsonLd}
       temaAuto={temaAuto}
+      video={video}
     />
   </head>
   <body>

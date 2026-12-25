@@ -4,8 +4,8 @@ interface Seccion {
 }
 
 interface Dforge {
-  /** Lo único que hay que tocar para poner el vídeo: su ruta en `public/` (p. ej.
-   * "/videos/dforge.mp4"). Vacío pinta el hueco. */
+  /** Lo único que hay que tocar para poner el vídeo: su URL https en un sitio que admita
+   * rangos, como R2. En `public/` no se reproduce en iPhone. Vacío pinta el hueco. */
   video: string;
   incluye: { nombre: string; texto: string }[];
   pronto: Seccion;
