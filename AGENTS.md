@@ -9,7 +9,7 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 - Astro 5.17 (salida estática con rutas `prerender = false` para la API), Tailwind 4, TypeScript 5.9.
 - Cloudflare Workers con el adaptador `@astrojs/cloudflare`: Worker `dru-portfolio`, dominio drumorera.com. Email Routing (`send_email`) para el formulario de contacto; service binding `PUBLISHER` al Worker `publisher-worker` de tiktok-editor para las métricas de redes (token de solo lectura `ANALYTICS_TOKEN`); D1 propia `dru-web-leads` (binding `LEADS`, esquema en `migrations/`) para los leads del muro de las guías.
 - PostHog (UE) para analítica, con aviso de cookies.
-- Vitest, Prettier, ESLint (typescript-eslint estricto + eslint-plugin-astro), knip, Husky + lint-staged.
+- Vitest, Prettier, ESLint (typescript-eslint estricto + eslint-plugin-astro), knip, dependency-cruiser, Husky + lint-staged.
 
 ## Comandos
 
@@ -20,6 +20,7 @@ drumorera.com: la web de servicios de Dru Morera (programador freelance y creado
 - tipos: `npm run type-check` (astro check) y `npm run typecheck` (tsc estricto sobre los `.ts`)
 - formato: `npm run format` / `npm run format:check`
 - código sin uso: `node_modules/.bin/knip`
+- ciclos de imports: `node_modules/.bin/depcruise src scripts astro.config.mjs vitest.config.ts --ignore-known`
 - build: `npm run build`
 - métricas de redes: `npm run social:sync`
 - desplegar: automático con Workers Builds en cada push a `main` (ver README); a mano solo en una emergencia, `npm run build && npx wrangler deploy`

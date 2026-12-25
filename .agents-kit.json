@@ -1,11 +1,17 @@
 {
   "changelog": false,
   "setup": "scripts/preparar-entorno.sh",
-  "contenido": ["docs/superpowers/", "src/content/guias/"],
-  "protegido": ["migrations/", "wrangler.jsonc"],
+  "contenido": [
+    "docs/superpowers/",
+    "src/content/guias/"
+  ],
+  "protegido": [
+    "migrations/",
+    "wrangler.jsonc"
+  ],
   "verificar": {
     "rapido": "npm run format:check && npm run test",
-    "completo": "npm run format:check && npm run type-check && npm run test && npm run build && npm run lint && npm run typecheck && node_modules/.bin/knip"
+    "completo": "npm run format:check && npm run type-check && npm run test && npm run build && npm run lint && npm run typecheck && node_modules/.bin/knip && node_modules/.bin/depcruise src scripts astro.config.mjs vitest.config.ts --ignore-known"
   },
   "lint": {
     "fichero": {
