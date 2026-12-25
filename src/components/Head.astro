@@ -17,6 +17,7 @@ interface Props {
   imageAlt?: string | undefined;
   /** Nodos extra que se añaden al `@graph` (que siempre tiene `#person` y `#service`). */
   jsonLd?: Record<string, unknown>[] | undefined;
+  temaAuto?: boolean | undefined;
 }
 
 // La descripción del servicio es siempre la misma; la de cada página va en su meta description.
@@ -32,6 +33,7 @@ const {
   image: imagePath = "/og-image.jpg",
   imageAlt = "Dru Morera: automatizaciones, webs e IA para tu negocio",
   jsonLd = [],
+  temaAuto = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteConfig.url).href;
@@ -109,7 +111,16 @@ const schema = {
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
-<meta name="theme-color" content="#ffffff" />
+{
+  temaAuto ? (
+    <>
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f13" />
+    </>
+  ) : (
+    <meta name="theme-color" content="#ffffff" />
+  )
+}
 
 <meta
   http-equiv="Content-Security-Policy"

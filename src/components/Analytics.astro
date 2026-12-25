@@ -186,7 +186,7 @@
     width: min(420px, calc(100% - 32px));
     padding: 16px 18px;
     border-radius: 18px;
-    background: #fff;
+    background: var(--bg);
     box-shadow:
       0 0 0 1px var(--line),
       0 18px 40px -18px rgba(0, 0, 0, 0.35);
@@ -226,7 +226,7 @@
   }
   .btns button:hover {
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink);
   }
   @media (prefers-reduced-motion: reduce) {
     .consent {

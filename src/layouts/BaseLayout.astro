@@ -12,13 +12,16 @@ interface Props {
   image?: string;
   imageAlt?: string;
   jsonLd?: Record<string, unknown>[];
+  /** La página sigue el tema claro u oscuro del sistema. */
+  temaAuto?: boolean;
 }
 
-const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd } = Astro.props;
+const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd, temaAuto } =
+  Astro.props;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema={temaAuto ? "auto" : undefined}>
   <head>
     <slot name="head" />
     <Head
@@ -30,6 +33,7 @@ const { title, description, noindex, canonical, ogType, image, imageAlt, jsonLd 
       image={image}
       imageAlt={imageAlt}
       jsonLd={jsonLd}
+      temaAuto={temaAuto}
     />
   </head>
   <body>

@@ -4,3 +4,6 @@
 # Enlace corto de las guías (comentarios de TikTok). Va directo a la URL canónica, con barra final.
 /g/:slug /guias/:slug/ 301
 /g/:slug/ /guias/:slug/ 301
+# Enlace corto de DForge.
+/d /dforge/ 301
+/d/ /dforge/ 301

@@ -1,0 +1,122 @@
+---
+// Campo de email con botón, trampa, error y texto legal. Va dentro de un <form> que pone quien lo
+// usa, y es su script el que valida y envía.
+interface Props {
+  id: string;
+  boton: string;
+  legal: string;
+}
+
+const { id, boton, legal } = Astro.props;
+---
+
+<div class="gate-form" data-campo>
+  <input
+    type="email"
+    name="email"
+    inputmode="email"
+    autocomplete="email"
+    placeholder="tu@email.com"
+    aria-label="Tu email"
+    aria-describedby={`${id}-err`}
+    required
+  />
+  <button type="submit">{boton}</button>
+</div>
+<!-- Campo trampa: las personas no lo ven ni lo rellenan. -->
+<div class="trampa" aria-hidden="true">
+  <label for={`${id}-web`}>Web</label>
+  <input id={`${id}-web`} name="website" tabindex="-1" autocomplete="new-password" />
+</div>
+<div class="gate-err" id={`${id}-err`} data-err role="alert"></div>
+<p class="gate-legal">
+  {legal}
+  <a href="/privacidad/">Privacidad</a>
+</p>
+
+<style>
+  .gate-form {
+    margin-top: 18px;
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--tint);
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow 0.2s;
+  }
+  .gate-form:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    background: var(--bg);
+  }
+  .gate-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    font-size: 16px;
+    background: transparent;
+    border: 0;
+    outline: none;
+    caret-color: var(--accent);
+  }
+  .gate-form input::placeholder {
+    color: var(--soft);
+  }
+  .gate-form button {
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .gate-form button:hover {
+    background: var(--accent);
+  }
+  .trampa {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .gate-form button:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+  .gate-err {
+    min-height: 20px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--err);
+  }
+  .gate-legal {
+    color: var(--soft);
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+  .gate-legal a {
+    color: var(--soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gate-legal a:hover {
+    color: var(--ink);
+  }
+  .shake {
+    animation: shake 0.4s;
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+</style>

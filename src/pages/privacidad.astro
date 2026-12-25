@@ -43,6 +43,18 @@ import { siteConfig } from "../data/site";
       con tu historial.
     </p>
 
+    <h2>Si te apuntas a la lista de espera de DForge</h2>
+    <p>
+      Guardo tu email, la fecha, el texto que aceptaste y de qué vídeo o red vienes si el enlace lo
+      indica. Lo uso solo para avisarte cuando DForge esté disponible. No lo comparto con nadie y no
+      llega a la analítica.
+    </p>
+    <p>
+      Se guarda en la base de datos de Cloudflare de esta web, alojada en la Unión Europea, hasta
+      que me pidas borrarlo. Para borrarlo, escribe a
+      <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a> desde ese email.
+    </p>
+
     <h2>Analítica</h2>
     <p>
       Uso <a href="https://posthog.com/privacy" target="_blank" rel="noopener">PostHog</a>, con los
@@ -89,7 +101,8 @@ import { siteConfig } from "../data/site";
           <tr>
             <td><code>dru-utm</code></td>
             <td>
-              De qué vídeo o red llegaste a una guía, para guardarlo con tu email si me lo dejas.
+              De qué vídeo o red llegaste a una guía o a la página de DForge, para guardarlo con tu
+              email si me lo dejas.
             </td>
             <td>Hasta que cierres la pestaña</td>
           </tr>
